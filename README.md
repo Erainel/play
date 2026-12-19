@@ -35,7 +35,7 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `penalty` | Tir au but (personnage requis) | buts sur 5 tirs | ≥ 3 buts |
 | `mots` | Mots liés : un indice, 3 ou 4 tuiles liées parmi 20, arrêt à la première erreur | tuiles trouvées (10 manches max) | ≥ 12 tuiles |
 | `boules` | Bataille de boules de neige contre un autre personnage (personnage requis) | points : 1000 + 100 par vie + bonus de rapidité si victoire, sinon 100 par boule placée | ensevelir l'adversaire |
-| `drive` | Le Drive du Père Noël : 5 coups de sucre d'orge, parcours tiré du jour (personnage requis) | mètres au total | ≥ 1 200 m |
+| `drive` | Le Drive du Père Noël : 5 coups de sucre d'orge, parcours tiré du jour (personnage requis) | mètres au total | ≥ 2 000 m |
 | `toits` | La Tournée des toits : plateforme d'immeuble en immeuble jusqu'au traîneau (personnage requis) | points (cadeaux, bonshommes, temps et vies restants) | atteindre le traîneau |
 
 Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Le profil donne accès à

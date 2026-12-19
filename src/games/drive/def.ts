@@ -2,8 +2,8 @@ import type { GameDef } from '../types'
 import Drive from './Drive'
 
 export const DRIVE_SHOTS = 5
-/** Seuil calibré par simulation : un joueur moyen dépasse 1 200 m environ une fois sur deux. */
-export const DRIVE_WIN = 1200
+/** Seuil de réussite : d'après la simulation, il faut viser juste à presque tous les coups. */
+export const DRIVE_WIN = 2000
 
 export const drive: GameDef = {
   id: 'drive',

@@ -14,6 +14,8 @@ const X = [50, W - 50] as const
 const FONT = '"Plus Jakarta Sans", system-ui, sans-serif'
 const TAUNTS = ['Raté !', 'Même pas mal !', 'Tu vises la lune ?', 'Trop lent !', 'Cible introuvable !', 'Essaie encore !', 'Tu dors ?', 'Échauffement terminé ?']
 const OUCH = ['Aïe !', 'Bien vu…', 'Celle-là compte', 'Ça pique !', 'Pas dans le cou !', 'Revanche !']
+/** Part des boules que l'adversaire tente d'esquiver. */
+const DODGE = 0.7
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
 interface Ball { mine: boolean; x: number; y: number; sy: number; vx: number; vy: number; dist: number; life: number; dead?: boolean }
@@ -98,28 +100,30 @@ export default function Boules({ seed, character, characters, onFinish }: GamePr
 
     // Adversaire : esquive, se cache derrière un fort, anticipe, s'énerve.
     op.cd -= dt; op.hit -= dt; op.think -= dt; op.dodge -= dt
-    const rage = 1 + (BOULES_OP_HP - op.hp) * 0.09
+    const rage = 1 + (BOULES_OP_HP - op.hp) * 0.08
     const threats = s.balls.filter((b) => b.mine && !b.dead && b.y > op.y).map((b) => ({ b, t: (b.y - op.y) / -b.vy }))
       .filter((o) => o.t < 0.45 && Math.abs(o.b.x + o.b.vx * o.t - op.x) < 46)
-    if (threats.length && op.dodge <= 0) {
+    if (threats.length && op.dodge <= 0 && Math.random() > DODGE) {
+      op.dodge = 0.5 // la voit trop tard : pas d'esquive pour cette boule
+    } else if (threats.length && op.dodge <= 0) {
       const bx = threats[0].b.x, right = bx <= op.x, room = right ? X[1] - op.x : op.x - X[0]
       const dir = (room > 90 ? (right ? 1 : -1) : right ? -1 : 1) * (Math.random() < 0.88 ? 1 : -1)
-      op.tx = clamp(op.x + dir * 120, X[0], X[1]); op.ty = op.y; op.dodge = 0.35 / rage; op.think = 0.35
+      op.tx = clamp(op.x + dir * 120, X[0], X[1]); op.ty = op.y; op.dodge = 0.45 / rage; op.think = 0.35
     } else if (op.think <= 0) {
       const fort = s.forts.filter((f) => f.y < MID && f.hp > 0)[Math.floor(Math.random() * 2)]
       if (fort && Math.random() < 0.25) { op.tx = fort.x; op.ty = fort.y - 70 }
       else { op.tx = clamp(me.x + (Math.random() - 0.5) * 300, X[0], X[1]); op.ty = OP_Y[0] + Math.random() * (OP_Y[1] - OP_Y[0]) }
       op.think = 0.45 + Math.random() * 0.5
     }
-    const osp = 290 * rage
+    const osp = 260 * rage
     op.x = clamp(op.x + clamp(op.tx - op.x, -osp * 1.15 * dt, osp * 1.15 * dt), X[0], X[1])
     op.y = clamp(op.y + clamp(op.ty - op.y, -osp * dt, osp * dt), OP_Y[0], OP_Y[1])
     if (op.cd <= 0) {
-      const speed = 620 + 80 * rage, tt = Math.abs(me.y - op.y) / speed
-      const err = 0.18 * (Math.random() - 0.5) * 140
-      throwBall(false, op.x, op.y, me.x + me.vx * tt * 0.95 + err, me.y + me.vy * tt * 0.9, speed)
+      const speed = 590 + 70 * rage, tt = Math.abs(me.y - op.y) / speed
+      const err = (Math.random() - 0.5) * 60
+      throwBall(false, op.x, op.y, me.x + me.vx * tt * 0.9 + err, me.y + me.vy * tt * 0.9, speed)
       if (op.burst > 0) { op.burst--; op.cd = 0.16 }
-      else { op.cd = (0.75 + Math.random() * 0.45) / rage; if (op.hp <= 4 && Math.random() < 0.35) op.burst = 2 }
+      else { op.cd = (0.9 + Math.random() * 0.45) / rage; if (op.hp <= 1 && Math.random() < 0.3) op.burst = 1 }
       if (Math.random() < 0.12) say(pick(TAUNTS))
     }
 
