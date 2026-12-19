@@ -47,7 +47,7 @@ export default function Profile() {
           </ul>
         </section>
         {IS_LOCAL && (
-          <p className="muted small">Mode local : votre compte et vos scores sont enregistrés sur cet appareil uniquement, en attendant la base partagée.</p>
+          <p className="muted small">Mode local : votre compte et vos scores sont enregistrés sur cet appareil uniquement.</p>
         )}
         <button className="btn btn--ghost" onClick={signOut}>Se déconnecter</button>
       </main>

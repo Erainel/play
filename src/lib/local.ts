@@ -8,16 +8,22 @@ interface LocalAccount { id: string; salt: string; pinHash: string; fails: numbe
 export interface LocalScore { userId: string; pseudo: string; day: string; gameId: string; value: number; won: boolean; characterId: number | null; at: number }
 interface LocalDb { accounts: Record<string, LocalAccount>; session: { userId: string; pseudo: string } | null; scores: LocalScore[] }
 
+// Copie en mémoire : prend le relais si le navigateur refuse le stockage (cadre isolé, navigation privée).
+let memory: LocalDb | null = null
+
 function read(): LocalDb {
   try {
     const db = JSON.parse(localStorage.getItem(KEY) || 'null') as LocalDb | null
     if (db && db.accounts && Array.isArray(db.scores)) return db
-  } catch { /* stockage illisible : on repart de zéro */ }
-  return { accounts: {}, session: null, scores: [] }
+  } catch { /* stockage illisible ou indisponible */ }
+  return memory ? structuredClone(memory) : { accounts: {}, session: null, scores: [] }
 }
 
 function write(db: LocalDb) {
-  localStorage.setItem(KEY, JSON.stringify(db))
+  memory = structuredClone(db)
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db))
+  } catch { /* stockage indisponible : la copie en mémoire suffit pour la visite */ }
 }
 
 async function hashPin(salt: string, pin: string) {

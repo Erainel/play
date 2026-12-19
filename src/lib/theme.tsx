@@ -16,7 +16,9 @@ function systemDark() {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [pref, setPrefState] = useState<ThemePref>(() => (localStorage.getItem(KEY) as ThemePref) || 'system')
+  const [pref, setPrefState] = useState<ThemePref>(() => {
+    try { return (localStorage.getItem(KEY) as ThemePref) || 'system' } catch { return 'system' }
+  })
   const [sysDark, setSysDark] = useState(systemDark)
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [resolved])
 
   const setPref = (p: ThemePref) => {
-    localStorage.setItem(KEY, p)
+    try { localStorage.setItem(KEY, p) } catch { /* préférence gardée pour la visite */ }
     setPrefState(p)
   }
 
