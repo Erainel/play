@@ -34,6 +34,7 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `reflexe` | Réflexe éclair | chrono moyen | moyenne < 450 ms |
 | `calcul` | Calcul mental | chrono + 3 s par erreur | < 45 s |
 | `attrape` | Attrape-perso (personnage requis) | points | ≥ 140 pts |
+| `penalty` | Tir au but (personnage requis) | buts sur 5 tirs | ≥ 3 buts |
 
 Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Le profil donne accès à
 un mode entraînement (`#/essai/<id>`), non enregistré.

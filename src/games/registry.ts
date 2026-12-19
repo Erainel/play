@@ -3,9 +3,10 @@ import { dayNumber } from '../lib/dates'
 import { reflexe } from './reflexe/def'
 import { calcul } from './calcul/def'
 import { attrape } from './attrape/def'
+import { penalty } from './penalty/def'
 
 /** Tous les mini-jeux disponibles. Ajouter un jeu = l'ajouter ici (et dans la table games). */
-export const GAMES: GameDef[] = [reflexe, calcul, attrape]
+export const GAMES: GameDef[] = [reflexe, calcul, attrape, penalty]
 
 export function getGame(id: string): GameDef | undefined {
   return GAMES.find((g) => g.id === id)
