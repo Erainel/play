@@ -13,3 +13,6 @@
 .kart__board li.is-me { background: rgba(255, 209, 102, 0.3); }
 .kart__board li i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
 .kart__board li span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.kart__item { position: absolute; top: 46px; right: 10px; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: rgba(14, 6, 48, 0.6); border: 2px solid rgba(255, 255, 255, 0.25); }
+.kart__item:empty { opacity: 0.5; }
+.kart__item.is-ready { border-color: #ffd166; box-shadow: 0 0 14px rgba(255, 209, 102, 0.6); }

@@ -15,7 +15,7 @@ export const kart: GameDef = {
   id: 'kart',
   name: 'Kart des neiges',
   tagline: `${KART_LAPS} tours de circuit contre ${KART_RACERS - 1} rivaux.`,
-  rules: `Votre kart accélère tout seul : dirigez-le avec ◀ ▶ (ou les flèches) et freinez dans les virages serrés. Les chocolats chauds donnent un coup d'accélérateur ; évitez le verglas, les bonshommes de neige et le bas-côté enneigé. ${KART_LAPS} tours, podium obligatoire.`,
+  rules: `Votre kart accélère tout seul : dirigez-le avec ◀ ▶ (ou les flèches) et freinez dans les virages serrés. Passez dans les cadeaux verts pour gagner un objet et lancez-le avec « Objet » (ou Espace) : boule de neige, boule téléguidée, comète bleue (frappe le premier), clémentine (posée derrière vous), traîneau-fusée ou chocolat chaud (accélération). ${KART_LAPS} tours, podium obligatoire.`,
   scoreLabel: 'Temps',
   lowerIsBetter: true,
   requiresCharacter: true,

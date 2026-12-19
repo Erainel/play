@@ -1,6 +1,6 @@
 // Kart des neiges : course en 3D sur circuit enneigé contre des rivaux qui ont la tête des personnages.
-// Jeu original de course de kart : pas d'objets à lancer, seulement des chocolats chauds (accélération),
-// du verglas et des bonshommes de neige.
+// Objets ramassés dans les boîtes-cadeaux : boule de neige, boule téléguidée, comète bleue, clémentine,
+// traîneau-fusée et chocolat chaud (repris du jeu du calendrier de l'avent).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { GameProps } from '../types'
@@ -9,7 +9,7 @@ import { hueOf } from '../../components/Avatar'
 import { faceSprite } from '../canvas'
 import { rng } from '../../lib/random'
 import { HALF, N, NM, P, TG, WALL, angDiff, at, lateral, nearestIdx } from './track'
-import { buildScene, makeKart, mat } from './scene'
+import { buildScene, canvasTexture, makeKart, mat } from './scene'
 import { KART_LAPS, KART_PODIUM, KART_RACERS, formatKartTime } from './def'
 import '../common.css'
 import './kart.css'
@@ -18,12 +18,32 @@ const VMAX = 64, VACC = 34, BRAKE = 60, DRAG = 10, TURN = 1.75
 const FILLERS = ['Lutin', 'Flocon', 'Grelot', 'Givre', 'Bûche']
 const FILL_COLORS = ['#04C46A', '#4682B4', '#F28C28', '#8F00FF', '#C9BBF5']
 
+type ItemType = 'snow' | 'home' | 'comet' | 'peel' | 'rocket' | 'choc'
+const ITEMS: Record<ItemType, { icon: string; name: string }> = {
+  snow: { icon: '❄', name: 'Boule de neige' }, home: { icon: '🔴', name: 'Boule téléguidée' }, comet: { icon: '☄', name: 'Comète bleue' },
+  peel: { icon: '🍊', name: 'Clémentine' }, rocket: { icon: '🛷', name: 'Traîneau-fusée' }, choc: { icon: '☕', name: 'Chocolat chaud' },
+}
+const ITEM_KEYS = Object.keys(ITEMS) as ItemType[]
+// Plus on est loin, meilleurs sont les objets.
+function rollItem(rank: number): ItemType {
+  const r = Math.random()
+  if (rank === 1) return r < 0.45 ? 'peel' : r < 0.9 ? 'snow' : 'home'
+  if (rank <= 3) return r < 0.3 ? 'snow' : r < 0.65 ? 'home' : r < 0.8 ? 'peel' : 'choc'
+  if (rank <= 5) return r < 0.15 ? 'snow' : r < 0.5 ? 'home' : r < 0.8 ? 'choc' : r < 0.9 ? 'comet' : 'rocket'
+  return r < 0.3 ? 'rocket' : r < 0.6 ? 'choc' : r < 0.8 ? 'home' : 'comet'
+}
+
 interface Racer {
   name: string; color: string; player: boolean; face: HTMLCanvasElement
   x: number; z: number; hd: number; sp: number; idx: number; lap: number; half: boolean; prevF?: number; prog: number
-  boost: number; spin: number; ice: number; offroad: boolean; finished: boolean; time: number
+  boost: number; spin: number; offroad: boolean; finished: boolean; time: number
   skill: number; lane: number; laneT: number; rubber: number
+  item: ItemType | null; roll: number; rocket: number; inv: number; useT: number; rank: number
   mesh: ReturnType<typeof makeKart>
+}
+interface Shot {
+  type: ItemType; x: number; z: number; dx: number; dz: number; sp: number; m: THREE.Object3D
+  life: number; owner: Racer; arm: number; idx: number; target: Racer | null
 }
 interface Result { name: string; time: number; player: boolean; color: string }
 
@@ -33,6 +53,7 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
   const cv = useRef<HTMLCanvasElement>(null)
   const hud = useRef<HTMLDivElement>(null)
   const input = useRef({ l: false, r: false, brake: false })
+  const useRef_ = useRef<() => void>(() => {})
   const startRef = useRef<() => void>(() => {})
   const finishRef = useRef(onFinish)
   finishRef.current = onFinish
@@ -68,35 +89,28 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
     const rnd = rng(seed ^ 0x6a27)
     buildScene(scene, rnd)
 
-    // Chocolats chauds, verglas et bonshommes de neige : placés de la même façon pour tout le monde ce jour-là.
-    const cocoas: { x: number; z: number; m: THREE.Group; t: number }[] = []
-    const cup = () => {
-      const g = new THREE.Group()
-      g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.9, 1.8, 14), mat(0xffffff, { emissive: 0x6d4aff, emissiveIntensity: 0.25 })))
-      const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.1, 14), mat(0x6b3a1e)); top.position.y = 0.86; g.add(top)
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.15, 6, 12), mat(0xffffff)); handle.position.x = 1.15; g.add(handle)
-      return g
+    // Boîtes-cadeaux : chaque boîte donne un objet tiré selon la position.
+    const giftTex = canvasTexture((x, w, h) => {
+      x.fillStyle = '#04F06A'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.fillRect(w * 0.42, 0, w * 0.16, h); x.fillRect(0, h * 0.42, w, h * 0.16)
+      x.fillStyle = '#027835'; x.fillRect(0, 0, w, 6); x.fillRect(0, h - 6, w, 6)
+    }, 128, 128)
+    const boxGeo = new THREE.BoxGeometry(2.6, 2.6, 2.6), boxMat = mat(0xffffff, { map: giftTex, emissive: 0x027835, emissiveIntensity: 0.25 })
+    const boxes: { m: THREE.Mesh; t: number }[] = []
+    for (const f of [0.16, 0.44, 0.72]) for (const lat of [-9, -3, 3, 9]) {
+      const p = at(Math.floor(f * N), lat), m = new THREE.Mesh(boxGeo, boxMat)
+      m.position.set(p.x, 2.2, p.z); scene.add(m); boxes.push({ m, t: 0 })
     }
-    for (const f of [0.12, 0.38, 0.57, 0.8]) for (const lat of [-8, 0, 8]) {
-      const i = Math.floor(f * N), p = at(i, lat + (rnd() - 0.5) * 3), m = cup()
-      m.position.set(p.x, 2, p.z); scene.add(m); cocoas.push({ x: p.x, z: p.z, m, t: 0 })
+    // Projectiles : géométries et matériaux partagés.
+    const G = {
+      ball: new THREE.SphereGeometry(1.2, 14, 10), peel: new THREE.TorusGeometry(1.1, 0.45, 6, 10), comet: new THREE.OctahedronGeometry(1.8), boom: new THREE.SphereGeometry(1, 16, 12),
     }
-    const ices: { x: number; z: number; r: number }[] = []
-    for (const f of [0.22, 0.47, 0.69, 0.9]) {
-      const i = Math.floor(f * N), p = at(i, (rnd() - 0.5) * 16), r = 4 + rnd() * 2
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 24), mat(0xbfe6ff, { transparent: true, opacity: 0.75, emissive: 0x2a66ff, emissiveIntensity: 0.15 }))
-      disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.1, p.z); scene.add(disc); ices.push({ x: p.x, z: p.z, r })
+    const MT = {
+      snow: mat(0xffffff, { emissive: 0x9fc3e0, emissiveIntensity: 0.3 }), home: mat(0xd62839, { emissive: 0x7a0f1c }),
+      comet: mat(0x4682b4, { emissive: 0x2a66ff, emissiveIntensity: 0.8 }), peel: mat(0xf28c28),
+      boom: new THREE.MeshBasicMaterial({ color: 0x6fa8ff, transparent: true, opacity: 0.7 }),
     }
-    const snowmen: { x: number; z: number }[] = []
-    for (const f of [0.17, 0.3, 0.52, 0.64, 0.75, 0.86]) {
-      const i = Math.floor(f * N), side = rnd() < 0.5 ? -1 : 1, p = at(i, side * (6 + rnd() * 7))
-      const g = new THREE.Group()
-      const b1 = new THREE.Mesh(new THREE.SphereGeometry(1.8, 14, 10), mat(0xffffff)); b1.position.y = 1.6; g.add(b1)
-      const b2 = new THREE.Mesh(new THREE.SphereGeometry(1.2, 14, 10), mat(0xffffff)); b2.position.y = 3.9; g.add(b2)
-      const nose = new THREE.Mesh(new THREE.ConeGeometry(0.25, 1, 8), mat(0xf28c28)); nose.rotation.x = Math.PI / 2; nose.position.set(0, 3.9, 1.3); g.add(nose)
-      const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1, 12), mat(0x130835)); hat.position.y = 5.3; g.add(hat)
-      g.position.set(p.x, 0, p.z); g.rotation.y = Math.atan2(-TG[i].x, -TG[i].z); scene.add(g); snowmen.push({ x: p.x, z: p.z })
-    }
+    let shots: Shot[] = []
+    const booms: { m: THREE.Mesh; t: number }[] = []
 
     // Grille de départ : le joueur part en avant-dernière position.
     const order = [...lineup.slice(1, 5), lineup[0], ...lineup.slice(5)]
@@ -108,7 +122,8 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
       scene.add(mesh.g)
       return {
         name: d.name, color: d.color, player: d.player, face, x: p.x, z: p.z, hd: Math.atan2(TG[idx].x, TG[idx].z), sp: 0, idx, lap: -1, half: false, prog: 0,
-        boost: 0, spin: 0, ice: 0, offroad: false, finished: false, time: 0, skill: 0.88 + rnd() * 0.08, lane: (rnd() - 0.5) * 12, laneT: 0, rubber: 1, mesh,
+        boost: 0, spin: 0, offroad: false, finished: false, time: 0, skill: 0.88 + rnd() * 0.08, lane: (rnd() - 0.5) * 12, laneT: 0, rubber: 1, mesh,
+        item: null, roll: 0, rocket: 0, inv: 0, useT: 2 + rnd() * 4, rank: slot + 1,
       }
     })
     const me = racers.find((r) => r.player)!
@@ -134,9 +149,81 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
       return Math.max(-1, Math.min(1, -angDiff(Math.atan2(q.x - k.x, q.z - k.z), k.hd) * 2.4))
     }
     const hit = (k: Racer, dur: number, why: string) => {
-      if (k.spin > 0 || k.finished) return
-      k.spin = dur; k.sp *= 0.3; k.boost = 0
+      if (k.inv > 0 || k.finished) return false
+      k.spin = dur; k.sp *= 0.25; k.boost = 0
       if (k.player) say(why)
+      return true
+    }
+    const ranked = () => [...racers].sort((a, b) => b.prog - a.prog)
+    const useItem = (k: Racer) => {
+      if (!k.item || k.roll > 0 || k.spin > 0 || state !== 'race') return
+      const type = k.item as ItemType, fx = Math.sin(k.hd), fz = Math.cos(k.hd)
+      k.item = null
+      if (type === 'choc') { k.boost = 1.6; return }
+      if (type === 'rocket') { k.rocket = 3.6; k.inv = 3.8; return }
+      if (type === 'peel') {
+        const m = new THREE.Mesh(G.peel, MT.peel); m.rotation.x = -Math.PI / 2; m.position.set(k.x - fx * 5, 0.5, k.z - fz * 5); scene.add(m)
+        shots.push({ type, x: m.position.x, z: m.position.z, dx: 0, dz: 0, sp: 0, m, life: 60, owner: k, arm: 0.4, idx: k.idx, target: null })
+        return
+      }
+      const m = new THREE.Mesh(type === 'comet' ? G.comet : G.ball, MT[type])
+      m.position.set(k.x + fx * 4, type === 'comet' ? 9 : 1.3, k.z + fz * 4); scene.add(m)
+      const it: Shot = { type, x: m.position.x, z: m.position.z, dx: fx, dz: fz, sp: type === 'snow' ? 110 : type === 'home' ? 100 : 135, m,
+        life: type === 'comet' ? 14 : type === 'home' ? 8 : 5, owner: k, arm: 0.25, idx: k.idx, target: null }
+      if (type === 'home') { const r = ranked(), i = r.indexOf(k); it.target = i > 0 ? r[i - 1] : null }
+      if (type === 'comet') { const r = ranked().filter((x) => !x.finished); it.target = r[0] === k ? r[1] ?? null : r[0] }
+      shots.push(it)
+    }
+    useRef_.current = () => useItem(me)
+    function updateShots(dt: number) {
+      for (const it of shots) {
+        it.life -= dt; it.arm -= dt
+        if (it.type === 'peel') {
+          for (const k of racers) if ((it.arm <= 0 || k !== it.owner) && (k.x - it.x) ** 2 + (k.z - it.z) ** 2 < 9) {
+            if (hit(k, 1.1, 'Glissade sur une clémentine !') || k.inv > 0) { it.life = 0; break }
+          }
+          continue
+        }
+        if (it.type === 'home') {
+          const t = it.target
+          let tx: number, tz: number
+          if (t && !t.finished && (t.x - it.x) ** 2 + (t.z - it.z) ** 2 < 70 * 70) { tx = t.x; tz = t.z } else { const q = P[(it.idx + 28) % N]; tx = q.x; tz = q.z }
+          const dx = tx - it.x, dz = tz - it.z, l = Math.hypot(dx, dz) || 1
+          it.dx += (dx / l - it.dx) * Math.min(1, dt * 5); it.dz += (dz / l - it.dz) * Math.min(1, dt * 5)
+          const ll = Math.hypot(it.dx, it.dz) || 1; it.dx /= ll; it.dz /= ll
+        }
+        if (it.type === 'comet') {
+          const t = it.target
+          if (!t) { it.life = 0; continue }
+          const dx = t.x - it.x, dz = t.z - it.z, l = Math.hypot(dx, dz)
+          if (l < 4) {
+            for (const k of racers) if ((k.x - t.x) ** 2 + (k.z - t.z) ** 2 < 144) hit(k, 2, 'Comète bleue !')
+            it.life = 0
+            const b = new THREE.Mesh(G.boom, MT.boom); b.position.set(t.x, 2, t.z); scene.add(b); booms.push({ m: b, t: 0.6 })
+            continue
+          }
+          it.dx = dx / l; it.dz = dz / l; it.m.rotation.y += dt * 8
+        }
+        it.x += it.dx * it.sp * dt; it.z += it.dz * it.sp * dt
+        if (it.type !== 'comet') {
+          it.idx = nearestIdx(it.x, it.z, it.idx)
+          const n = NM[it.idx], off = lateral(it.x, it.z, it.idx)
+          if (Math.abs(off) > WALL - 1) {
+            if (it.type === 'snow') { const d = it.dx * n.x + it.dz * n.z; it.dx -= 2 * d * n.x; it.dz -= 2 * d * n.z }
+            it.x -= n.x * (off - Math.sign(off) * (WALL - 1.2)); it.z -= n.z * (off - Math.sign(off) * (WALL - 1.2))
+          }
+          for (const k of racers) {
+            if (k === it.owner && it.arm > 0) continue
+            if ((k.x - it.x) ** 2 + (k.z - it.z) ** 2 < 3.4 * 3.4) { hit(k, 1.2, it.type === 'snow' ? 'Boule de neige !' : 'Boule téléguidée !'); it.life = 0; break }
+          }
+          it.m.rotation.x += dt * 10
+        }
+        it.m.position.x = it.x; it.m.position.z = it.z
+      }
+      for (const it of shots) if (it.life <= 0) scene.remove(it.m)
+      shots = shots.filter((it) => it.life > 0)
+      for (const b of booms) { b.t -= dt; b.m.scale.setScalar(1 + (0.6 - b.t) * 20); (b.m.material as THREE.MeshBasicMaterial).opacity = Math.max(0, b.t) ; if (b.t <= 0) scene.remove(b.m) }
+      for (let i = booms.length - 1; i >= 0; i--) if (booms[i].t <= 0) booms.splice(i, 1)
     }
     const endRace = () => {
       state = 'finishing'
@@ -158,7 +245,14 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
     }
 
     function updateKart(k: Racer, dt: number, thr: number, steer: number) {
-      if (k.spin > 0) { k.spin -= dt; k.mesh.body.rotation.y += dt * 14; k.sp *= Math.pow(0.2, dt) }
+      k.inv = Math.max(0, k.inv - dt)
+      if (k.rocket > 0) {
+        k.rocket -= dt
+        const tgt = P[(k.idx + 22) % N]
+        k.hd += angDiff(Math.atan2(tgt.x - k.x, tgt.z - k.z), k.hd) * Math.min(1, dt * 6)
+        k.sp += (110 - k.sp) * Math.min(1, dt * 3)
+        for (const o of racers) if (o !== k && (o.x - k.x) ** 2 + (o.z - k.z) ** 2 < 16) hit(o, 1, 'Percuté par un traîneau-fusée !')
+      } else if (k.spin > 0) { k.spin -= dt; k.mesh.body.rotation.y += dt * 14; k.sp *= Math.pow(0.2, dt) }
       else {
         k.mesh.body.rotation.y *= Math.pow(0.001, dt)
         let max = (k.boost > 0 ? VMAX * 1.4 : VMAX) * (k.player ? 1 : k.skill * k.rubber)
@@ -168,11 +262,9 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
         else k.sp -= Math.sign(k.sp) * Math.min(Math.abs(k.sp), DRAG * dt)
         if (k.sp > max) k.sp -= Math.min(k.sp - max, (k.offroad ? 55 : 30) * dt)
         k.sp = Math.max(-18, k.sp)
-        const grip = k.ice > 0 ? 0.35 : 1
-        k.hd -= steer * TURN * grip * Math.min(1, Math.abs(k.sp) / 16) * Math.sign(k.sp || 1) * dt
+        k.hd -= steer * TURN * Math.min(1, Math.abs(k.sp) / 16) * Math.sign(k.sp || 1) * dt
       }
       k.boost = Math.max(0, k.boost - dt)
-      k.ice = Math.max(0, k.ice - dt)
       k.x += Math.sin(k.hd) * k.sp * dt
       k.z += Math.cos(k.hd) * k.sp * dt
       // Talus de neige.
@@ -193,10 +285,7 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
       }
       k.prevF = f
       k.prog = k.lap + f
-      // Chocolats, verglas, bonshommes.
-      for (const c of cocoas) if (c.t <= 0 && (k.x - c.x) ** 2 + (k.z - c.z) ** 2 < 9) { c.t = 3; c.m.visible = false; k.boost = 1.4; if (k.player) say('Chocolat chaud !', 1) }
-      for (const s of ices) if (k.ice <= 0 && (k.x - s.x) ** 2 + (k.z - s.z) ** 2 < s.r * s.r) { k.ice = 0.9; if (k.player) say('Verglas !', 1) }
-      for (const s of snowmen) if ((k.x - s.x) ** 2 + (k.z - s.z) ** 2 < 9) hit(k, 0.9, 'Bonhomme de neige !')
+      if (k.roll > 0) k.roll -= dt
       k.mesh.g.position.set(k.x, 0, k.z)
       k.mesh.g.rotation.y = k.hd
       for (const w of k.mesh.wheels) w.rotation.x += k.sp * dt * 0.9
@@ -219,17 +308,34 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
       }
       const racing = state === 'race' || state === 'finishing'
       if (racing) raceT += dt
-      for (const k of racers) if (!k.player) { const gap = k.prog - me.prog; k.rubber = gap > 0.12 ? 0.93 : gap < -0.15 ? 1.07 : 1 }
+      const rk = ranked()
+      for (const k of racers) { k.rank = rk.indexOf(k) + 1; if (!k.player) { const gap = k.prog - me.prog; k.rubber = gap > 0.12 ? 0.93 : gap < -0.15 ? 1.07 : 1 } }
       for (const k of racers) {
         let thr = 0, steer = 0
         if (racing) {
           if (k.player && !k.finished) { const inp = input.current; thr = inp.brake ? -1 : 1; steer = (inp.r ? 1 : 0) - (inp.l ? 1 : 0) }
-          else { thr = k.finished ? 0.6 : 1; steer = aiSteer(k, dt) }
+          else {
+            thr = k.finished ? 0.6 : 1; steer = aiSteer(k, dt)
+            if (!k.player && k.item && k.roll <= 0 && (k.useT -= dt) <= 0) {
+              const t = k.item!
+              if (!(t === 'peel' || t === 'snow' || t === 'home') || k.rank > 1 || Math.random() < 0.5) { useItem(k); k.useT = 1.5 + Math.random() * 4 }
+            }
+          }
         }
         updateKart(k, dt, thr, steer)
       }
       separate()
-      for (const c of cocoas) { if (c.t > 0) { c.t -= dt; c.m.visible = c.t <= 0 } c.m.rotation.y += dt * 2 }
+      const now = performance.now()
+      for (const b of boxes) {
+        if (b.t > 0) { b.t -= dt; b.m.visible = b.t <= 0; continue }
+        b.m.rotation.y += dt * 1.6; b.m.rotation.x = Math.sin(now / 600) * 0.3; b.m.position.y = 2.2 + Math.sin(now / 400 + b.m.position.x) * 0.4
+        for (const k of racers) if ((k.x - b.m.position.x) ** 2 + (k.z - b.m.position.z) ** 2 < 11) {
+          b.t = 2.5; b.m.visible = false
+          if (!k.item && k.roll <= 0) { k.item = rollItem(k.rank); k.roll = k.player ? 1 : 0.2 }
+          break
+        }
+      }
+      if (racing) updateShots(dt)
       const sp = snowGeo.attributes.position as THREE.BufferAttribute
       for (let i = 0; i < SNOW; i++) { let y = sp.array[i * 3 + 1] - dt * 9; if (y < 0) y += 120; (sp.array as Float32Array)[i * 3 + 1] = y }
       sp.needsUpdate = true
@@ -243,7 +349,7 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
         camPos.lerp(new THREE.Vector3(me.x - fx * 17, 10, me.z - fz * 17), Math.min(1, dt * 5))
         camLook.lerp(new THREE.Vector3(me.x + fx * 16, 3.2, me.z + fz * 16), Math.min(1, dt * 8))
         camera.position.copy(camPos); camera.lookAt(camLook)
-        camera.fov += ((me.boost > 0 ? 76 : 66) - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix()
+        camera.fov += ((me.boost > 0 || me.rocket > 0 ? 76 : 66) - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix()
       }
       if (msgT > 0 && (msgT -= dt) <= 0) msg = ''
       // Tableau de bord (DOM, mis à jour directement pour ne pas re-rendre React à chaque image).
@@ -254,6 +360,9 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
         ;(h.querySelector('[data-lap]') as HTMLElement).textContent = `Tour ${Math.min(KART_LAPS, Math.max(1, me.lap + 1))} / ${KART_LAPS}`
         ;(h.querySelector('[data-time]') as HTMLElement).textContent = formatKartTime(raceT * 1000)
         ;(h.querySelector('[data-msg]') as HTMLElement).textContent = msg
+        const slot = h.querySelector('[data-item]') as HTMLElement
+        slot.textContent = me.roll > 0 ? ITEMS[ITEM_KEYS[Math.floor(me.roll * 14) % ITEM_KEYS.length]].icon : me.item ? ITEMS[me.item].icon : ''
+        slot.classList.toggle('is-ready', !!me.item && me.roll <= 0)
         ;(h.querySelector('[data-speed]') as HTMLElement).style.width = `${Math.min(100, (Math.abs(me.sp) / (VMAX * 1.4)) * 100)}%`
       }
     }
@@ -268,8 +377,11 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
     }
     raf = requestAnimationFrame(loop)
 
-    const K: Record<string, 'l' | 'r' | 'brake'> = { ArrowLeft: 'l', KeyA: 'l', KeyQ: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'brake', KeyS: 'brake', Space: 'brake' }
-    const down = (e: KeyboardEvent) => { const k = K[e.code]; if (k) { input.current[k] = true; e.preventDefault() } }
+    const K: Record<string, 'l' | 'r' | 'brake'> = { ArrowLeft: 'l', KeyA: 'l', KeyQ: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'brake', KeyS: 'brake' }
+    const down = (e: KeyboardEvent) => {
+      if ((e.code === 'Space' || e.code === 'KeyX' || e.code === 'KeyE') && !e.repeat) { useItem(me); e.preventDefault(); return }
+      const k = K[e.code]; if (k) { input.current[k] = true; e.preventDefault() }
+    }
     const up = (e: KeyboardEvent) => { const k = K[e.code]; if (k) input.current[k] = false }
     const blur = () => { input.current = { l: false, r: false, brake: false } }
     addEventListener('keydown', down); addEventListener('keyup', up); addEventListener('blur', blur)
@@ -304,13 +416,14 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
           <span className="kart__chip" data-pos />
           <span className="kart__chip" data-lap />
           <span className="kart__chip" data-time />
+          <span className="kart__item" data-item />
           <div className="kart__speed"><i data-speed /></div>
           <div className="kart__msg" data-msg />
         </div>
         {phase === 'intro' && (
           <div className="stage__overlay">
             <p className="strong" style={{ color: '#fff', margin: 0 }}>{lineup[0].name} contre {lineup.slice(1).map((d) => d.name).join(', ')}</p>
-            <p className="stage__keys">Le kart accélère seul : maintenez ◀ ▶ pour tourner, « Frein » dans les virages serrés. Au clavier : flèches. {KART_LAPS} tours, finissez dans les {KART_PODIUM} premiers.</p>
+            <p className="stage__keys">Le kart accélère seul : maintenez ◀ ▶ pour tourner, « Frein » dans les virages serrés. Passez dans les cadeaux verts et lancez l'objet avec « Objet ». Au clavier : flèches et Espace. {KART_LAPS} tours, finissez dans les {KART_PODIUM} premiers.</p>
             <button className="btn btn--grad" onClick={() => startRef.current()}>Commencer</button>
           </div>
         )}
@@ -328,6 +441,7 @@ export default function Kart({ seed, character, characters, onFinish }: GameProp
       <div className="cgame__pad">
         {btn('l', '◀')}
         {btn('brake', 'Frein')}
+        <button className="cgame__btn is-main" disabled={phase !== 'race'} onPointerDown={(e) => { e.preventDefault(); useRef_.current() }} onContextMenu={(e) => e.preventDefault()}>Objet</button>
         {btn('r', '▶')}
       </div>
     </div>

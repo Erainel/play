@@ -39,7 +39,7 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `toits` | La Tournée des toits : plateforme d'immeuble en immeuble jusqu'au traîneau (personnage requis) | points (cadeaux, bonshommes, temps et vies restants) | atteindre le traîneau avec au moins 36 cadeaux sur 43 |
 | `flechettes` | Fléchettes : on lance d'un glissement du doigt, 3 volées de 3 | points | ≥ 150 points |
 | `indices` | Trois indices : un partenaire (personnage) fait deviner 5 mots, jusqu'à 3 mots-indices chacun ; banque de 1000 mots dans `src/games/indices/banque.txt` (`node scripts/indices.mjs` la vérifie et régénère `data.json`) | 3, 2 ou 1 point par mot selon l'indice | ≥ 3 mots trouvés |
-| `kart` | Kart des neiges : course 3D de 2 tours contre 5 rivaux (têtes des personnages débloqués), chocolats chauds qui accélèrent, verglas et bonshommes de neige | Temps de course (le plus court gagne) | Finir dans les 3 premiers |
+| `kart` | Kart des neiges : course 3D de 2 tours contre 5 rivaux (têtes des personnages débloqués), objets à ramasser dans les cadeaux (boule de neige, boule téléguidée, comète bleue, clémentine, traîneau-fusée, chocolat chaud) | Temps de course (le plus court gagne) | Finir dans les 3 premiers |
 
 Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Le profil donne accès à
 un mode entraînement (`#/essai/<id>`), non enregistré.
