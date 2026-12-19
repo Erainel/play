@@ -3,10 +3,9 @@ import { dayNumber } from '../lib/dates'
 import { reflexe } from './reflexe/def'
 import { calcul } from './calcul/def'
 import { attrape } from './attrape/def'
-import { associe, ordre, tri } from './quiz/defs'
 
 /** Tous les mini-jeux disponibles. Ajouter un jeu = l'ajouter ici (et dans la table games). */
-export const GAMES: GameDef[] = [reflexe, calcul, attrape, tri, associe, ordre]
+export const GAMES: GameDef[] = [reflexe, calcul, attrape]
 
 export function getGame(id: string): GameDef | undefined {
   return GAMES.find((g) => g.id === id)
