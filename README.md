@@ -21,11 +21,9 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 
 `VITE_DATA_MODE` choisit où vivent comptes et scores :
 
-- `local` (défaut pour l'instant) : comptes (code haché), scores, calendrier et classement
-  sont stockés dans le navigateur. Le classement ne montre que les comptes de l'appareil,
-  et les personnages sont des personnages de démonstration sans photo.
-- `supabase` : base partagée. À activer une fois la migration appliquée et « Confirm email »
-  désactivé.
+- `supabase` (défaut) : comptes, scores, calendrier et classement partagés via la base.
+- `local` : tout est stocké dans le navigateur (code haché), pratique pour développer hors ligne.
+  Le classement ne montre alors que les comptes de l'appareil.
 
 ## Mini-jeux
 
@@ -42,12 +40,18 @@ un mode entraînement (`#/essai/<id>`), non enregistré.
 
 ## Base de données
 
-Le schéma est dans `supabase/migrations/`. Côté projet Supabase :
+Le schéma est dans `supabase/migrations/`, à appliquer dans l'ordre (déjà fait sur le projet) :
+schéma et sécurité, catalogue des jeux, personnages de démonstration, droits d'accès de l'API.
+Les projets Supabase récents n'ouvrent pas les nouvelles tables aux rôles `anon` / `authenticated` :
+toute nouvelle table lue par l'appli a besoin d'un `grant` en plus de ses politiques RLS.
+
+Côté projet Supabase :
 
 - **Authentication › Providers › Email** : désactiver « Confirm email » (les comptes
   utilisent un pseudo, l'e-mail est une adresse interne qui ne reçoit rien).
 - Les photos des personnages vont dans le bucket public `characters` ; une ligne par
   personnage dans la table `characters` (`name`, `photo_path`, `unlock_after_days`).
+  Pour l'instant, 8 personnages de démonstration sans photo (Aurore… Hugo).
 - Le jeu de chaque jour se fixe dans `daily_games` ; sans ligne, l'app fait tourner les jeux.
 
 ## Ajouter un mini-jeu
