@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../types'
 import { clamp, faceSprite, panel, useLoop } from '../canvas'
 import { CHECKPOINT, LW, ROWS, SLEIGH, T, isSolid, makeLevel, moveBody, type Body } from './level'
-import { TOITS_LIVES, TOITS_TIME, toitsScore } from './def'
+import { TOITS_GIFTS_WIN, TOITS_LIVES, TOITS_TIME, toitsScore } from './def'
 import '../common.css'
 
 const W = 768, H = ROWS * T
@@ -50,10 +50,12 @@ export default function Toits({ character, onFinish }: GameProps) {
     return () => { removeEventListener('keydown', down); removeEventListener('keyup', up); removeEventListener('blur', blur) }
   }, [])
 
-  const finish = (won: boolean) => {
+  /** reached : arrivé au traîneau ; la partie n'est gagnée qu'avec assez de cadeaux. */
+  const finish = (reached: boolean) => {
     const s = st.current
-    const value = toitsScore(s.gifts, s.stomps, won, s.timeLeft, s.lives)
-    setMode(won ? 'goal' : 'over')
+    const value = toitsScore(s.gifts, s.stomps, reached, s.timeLeft, s.lives)
+    const won = reached && s.gifts >= TOITS_GIFTS_WIN
+    setMode(reached ? 'goal' : 'over')
     window.setTimeout(() => finishRef.current({ value, won }), 2600)
   }
 
@@ -207,12 +209,12 @@ export default function Toits({ character, onFinish }: GameProps) {
     ctx.fillStyle = 'rgba(14,6,48,.6)'; ctx.beginPath(); ctx.roundRect(14, 14, W - 28, 58, 16); ctx.fill()
     ctx.font = `800 30px ${FONT}`; ctx.fillStyle = '#fff'
     ctx.fillText('♥'.repeat(Math.max(0, s.lives)) + '♡'.repeat(Math.max(0, TOITS_LIVES - s.lives)), 32, 54)
-    ctx.textAlign = 'center'; ctx.fillText(`🎁 ${s.gifts}/${l.gifts.length}`, W / 2, 54)
+    ctx.textAlign = 'center'; ctx.fillStyle = s.gifts >= TOITS_GIFTS_WIN ? '#7CF0B0' : '#fff'; ctx.fillText(`🎁 ${s.gifts}/${TOITS_GIFTS_WIN}`, W / 2, 54)
     ctx.textAlign = 'right'; ctx.fillStyle = s.timeLeft < 20 ? '#FF8FA3' : '#fff'; ctx.fillText(`${Math.ceil(s.timeLeft)} s`, W - 32, 54); ctx.textAlign = 'left'
     // Barre de progression vers le traîneau.
     ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(32, 82, W - 64, 6)
     ctx.fillStyle = '#FFD166'; ctx.fillRect(32, 82, (W - 64) * clamp(p.x / (SLEIGH * T), 0, 1), 6)
-    if (s.mode === 'goal') panel(ctx, W, H, 'Traîneau rejoint !', [`${s.gifts} cadeaux · ${s.stomps} bonshommes`, `${toitsScore(s.gifts, s.stomps, true, s.timeLeft, s.lives).toLocaleString('fr-FR')} points`])
+    if (s.mode === 'goal') panel(ctx, W, H, s.gifts >= TOITS_GIFTS_WIN ? 'Tournée réussie !' : 'Il manque des cadeaux', [`${s.gifts} cadeaux · ${s.stomps} bonshommes`, `${toitsScore(s.gifts, s.stomps, true, s.timeLeft, s.lives).toLocaleString('fr-FR')} points`])
     if (s.mode === 'over') panel(ctx, W, H, s.timeLeft <= 0 ? 'Temps écoulé' : 'Tournée ratée', [`${s.gifts} cadeaux · ${s.stomps} bonshommes`, `${toitsScore(s.gifts, s.stomps, false, 0, 0).toLocaleString('fr-FR')} points`])
   }
 
@@ -236,7 +238,7 @@ export default function Toits({ character, onFinish }: GameProps) {
         {mode === 'intro' && (
           <div className="stage__overlay">
             <p className="strong" style={{ color: '#fff', margin: 0 }}>{character ? character.name : 'Le Père Noël'} part en tournée</p>
-            <p className="stage__keys">◀ ▶ pour courir, « Sauter » (maintenu = plus haut). Au clavier : flèches et Espace. Rejoignez le traîneau en {TOITS_TIME} s.</p>
+            <p className="stage__keys">◀ ▶ pour courir, « Sauter » (maintenu = plus haut). Au clavier : flèches et Espace. Rejoignez le traîneau en {TOITS_TIME} s avec au moins {TOITS_GIFTS_WIN} cadeaux sur {st.current.level.gifts.length}.</p>
             <button className="btn btn--grad" onClick={() => setMode('play')}>Commencer</button>
           </div>
         )}
