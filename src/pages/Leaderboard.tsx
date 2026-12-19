@@ -4,6 +4,7 @@ import { IconCrown, IconLeft, IconRight } from '../components/Icons'
 import { initials } from '../components/Avatar'
 import { useAuth } from '../lib/auth'
 import { addDays, formatLong, todayKey } from '../lib/dates'
+import { IS_LOCAL } from '../lib/config'
 import { fetchDailyGame, fetchLeaderboard, type DailyGame, type LeaderRow } from '../lib/data'
 
 export default function Leaderboard() {
@@ -11,8 +12,8 @@ export default function Leaderboard() {
   const [day, setDay] = useState(today)
   const [rows, setRows] = useState<LeaderRow[] | null>(null)
   const [daily, setDaily] = useState<DailyGame | null>(null)
-  const { session } = useAuth()
-  const me = session?.user.id
+  const { user } = useAuth()
+  const me = user?.id
 
   useEffect(() => {
     let alive = true
@@ -76,6 +77,7 @@ export default function Leaderboard() {
             </ol>
           </>
         )}
+        {IS_LOCAL && <p className="muted small center">Mode local : classement des comptes créés sur cet appareil.</p>}
         {day === today && <Link to="/jouer" className="btn btn--grad">Rejouer pour améliorer</Link>}
       </main>
     </div>

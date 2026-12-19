@@ -51,3 +51,8 @@ export function seedFromKey(key: string): number {
   }
   return h >>> 0
 }
+
+/** Numéro du jour (jours écoulés depuis le 1er janvier 1970). */
+export function dayNumber(key: string): number {
+  return Math.round(parseKey(key).getTime() / 86_400_000)
+}

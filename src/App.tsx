@@ -11,10 +11,10 @@ import Play from './pages/Play'
 import './App.css'
 
 function Shell() {
-  const { session, loading } = useAuth()
+  const { user, loading } = useAuth()
   const { pathname } = useLocation()
   if (loading) return <div className="page page--center"><p className="muted">Chargement…</p></div>
-  if (!session) return <Login />
+  if (!user) return <Login />
   return (
     <>
       <Routes>
@@ -24,9 +24,10 @@ function Shell() {
         <Route path="/personnages" element={<Characters />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/jouer" element={<Play />} />
+        <Route path="/essai/:gameId" element={<Play key={pathname} />} />
         <Route path="*" element={<Home />} />
       </Routes>
-      {pathname !== '/jouer' && <BottomNav />}
+      {pathname !== '/jouer' && !pathname.startsWith('/essai/') && <BottomNav />}
     </>
   )
 }

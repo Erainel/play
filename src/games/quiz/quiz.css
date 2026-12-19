@@ -1,0 +1,20 @@
+.quiz__tag { background: var(--grad-soft); color: var(--accent-text); }
+[data-theme='dark'] .quiz__tag { background: rgba(124, 74, 255, 0.18); }
+.quiz__prompt { margin: 0; font-weight: 600; color: var(--text-2); }
+.quiz__card { min-height: 150px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 19px; font-weight: 700; line-height: 1.35; }
+.quiz__choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.quiz__btn {
+  min-height: 54px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font: inherit; font-weight: 600; font-size: 15px; line-height: 1.3; text-align: left; box-shadow: var(--shadow); touch-action: manipulation;
+}
+.quiz__choices .quiz__btn { text-align: center; }
+.quiz__btn:active { transform: scale(0.98); }
+.quiz__btn.is-sel { border: 2px solid var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 15%, transparent); }
+.quiz__btn.is-done { background: color-mix(in srgb, var(--success) 14%, var(--surface)); border-color: color-mix(in srgb, var(--success) 50%, transparent); color: var(--text-2); box-shadow: none; }
+.quiz__cols { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 10px; align-items: start; }
+.quiz__col { display: flex; flex-direction: column; gap: 8px; }
+.quiz__col .quiz__btn { font-size: 14px; min-height: 64px; }
+.quiz__placed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.quiz__placed li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--success) 12%, var(--surface)); font-size: 14px; }
+.quiz__n { flex: none; width: 26px; height: 26px; border-radius: 999px; background: var(--grad); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+.quiz__list { display: flex; flex-direction: column; gap: 8px; }

@@ -1,0 +1,23 @@
+.attrape__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; flex: 1; align-content: center; }
+.attrape__hole {
+  position: relative; aspect-ratio: 1; border-radius: 999px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 75%, color-mix(in srgb, var(--accent) 22%, var(--surface-2)) 0 45%, var(--surface-2) 46%);
+  border: 1px solid var(--border); touch-action: manipulation; user-select: none;
+}
+.attrape__head {
+  position: absolute; inset: 10%; border: none; padding: 0; background: none; display: flex; align-items: center; justify-content: center;
+  animation: attrape-up 140ms ease-out;
+}
+.attrape__head .avatar, .attrape__head .attrape__bull { width: 100% !important; height: 100% !important; box-shadow: 0 6px 16px rgba(20, 10, 60, 0.25); }
+.attrape__head.is-good { animation: attrape-good 250ms ease-out forwards; }
+.attrape__head.is-bad { animation: attrape-bad 250ms ease-out forwards; }
+.attrape__delta { position: absolute; top: -2px; font-weight: 800; font-size: 20px; color: var(--success); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+.is-bad .attrape__delta { color: var(--danger); }
+.attrape__bull { display: block; width: 64px; height: 64px; border-radius: 999px; background: radial-gradient(circle, #fff 0 16%, #d23c78 17% 34%, #fff 35% 50%, #5b3cf5 51%); }
+.attrape__goal { display: inline-flex; padding: 6px; border-radius: 999px; background: var(--grad); }
+.attrape__mini { padding: 3px; }
+.attrape__mini .avatar, .attrape__mini .attrape__bull { width: 30px !important; height: 30px !important; font-size: 11px; }
+.attrape__mini .avatar span { font-size: 11px !important; }
+@keyframes attrape-up { from { transform: translateY(70%); } }
+@keyframes attrape-good { to { transform: scale(1.15); opacity: 0; } }
+@keyframes attrape-bad { 30% { transform: rotate(-12deg); } to { transform: translateY(70%); opacity: 0; } }

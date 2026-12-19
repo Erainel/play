@@ -1,0 +1,7 @@
+.calcul__screen { text-align: center; padding: 28px 20px; }
+.calcul__q { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.calcul__a { margin: 8px 0 0; min-height: 44px; font-size: 34px; font-weight: 700; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.calcul__pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.calcul__key { height: 58px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 22px; font-weight: 700; box-shadow: var(--shadow); touch-action: manipulation; }
+.calcul__key:active { transform: scale(0.97); }
+.calcul__key.is-ok { background: var(--grad); color: #fff; border: none; }

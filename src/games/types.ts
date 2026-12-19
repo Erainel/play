@@ -12,6 +12,8 @@ export interface GameProps {
   /** Graine du jour : tous les joueurs ont la même partie. */
   seed: number
   character: Character | null
+  /** Tous les personnages (débloqués ou non), pour les jeux qui en affichent d'autres. */
+  characters: Character[]
   onFinish: (result: GameResult) => void
 }
 

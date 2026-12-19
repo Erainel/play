@@ -1,0 +1,14 @@
+/* Éléments partagés par les mini-jeux */
+.game { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.game__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
+.game__chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+.game__chip--pen { color: var(--danger); }
+.game__progress { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.game__progress > i { display: block; height: 100%; background: var(--grad); transition: width 200ms; }
+.game__panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 20px; }
+.game__start { flex: 0 0 auto; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; text-align: center; min-height: 320px; }
+.game__flash { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); padding: 8px 16px; border-radius: 999px; font-weight: 800; color: #fff; background: var(--danger); pointer-events: none; animation: game-flash 700ms ease-out forwards; z-index: 5; }
+.game__flash.is-ok { background: var(--success); }
+@keyframes game-flash { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -24px); } }
+.shake { animation: game-shake 300ms; }
+@keyframes game-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }

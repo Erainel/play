@@ -12,3 +12,12 @@ export const GAME_TIMEZONE = 'Europe/Paris'
 
 // Verrouillage : nombre d'essais de code erronés avant blocage temporaire.
 export const MAX_LOGIN_ATTEMPTS = 3
+
+// Où sont stockés comptes et scores.
+// 'local'    : dans le navigateur (localStorage), en attendant que la base Supabase soit prête.
+// 'supabase' : comptes, scores et classements partagés via Supabase.
+export const DATA_MODE: 'local' | 'supabase' = import.meta.env.VITE_DATA_MODE === 'supabase' ? 'supabase' : 'local'
+export const IS_LOCAL = DATA_MODE === 'local'
+
+// Durée du blocage après trop d'essais (aligné sur la migration SQL).
+export const LOCK_MINUTES = 15
