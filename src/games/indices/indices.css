@@ -1,0 +1,25 @@
+.indices__intro { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
+.indices__partners { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.indices__partners .chars__pick { width: 96px; }
+.indices__anon { display: inline-grid; place-items: center; border-radius: 50%; background: var(--grad); color: #fff; font-weight: 800; flex: none; }
+.indices__stage { display: flex; flex-direction: column; gap: 18px; min-height: 260px; }
+.indices__row { display: flex; align-items: flex-start; gap: 12px; }
+.indices__row.is-me { justify-content: flex-end; }
+.indices__bubbles { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.indices__row.is-me .indices__bubbles { align-items: flex-end; }
+.indices__who { font-size: 13px; font-weight: 700; color: var(--muted, inherit); opacity: 0.75; }
+.indices__clue {
+  padding: 10px 16px; border-radius: 6px 18px 18px 18px; background: var(--grad); color: #fff;
+  font-size: 22px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.indices__clue.is-new { animation: indices-pop 320ms ease-out; }
+.indices__guess { padding: 8px 14px; border-radius: 18px 6px 18px 18px; background: var(--surface-2); border: 1px solid var(--border); font-weight: 700; overflow-wrap: anywhere; }
+.indices__guess.is-ko { color: var(--danger); text-decoration: line-through; }
+.indices__guess.is-ok { color: var(--success); border-color: var(--success); }
+.indices__form { display: flex; gap: 10px; }
+.indices__input { flex: 1; min-width: 0; height: 54px; border-radius: 16px; border: 1.5px solid var(--border); background: var(--surface); padding: 0 16px; font-size: 18px; font-weight: 600; color: var(--text); }
+.indices__input:focus { outline: none; border-color: var(--accent); }
+.indices__result { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
+.indices__verdict { font-size: 22px; font-weight: 800; color: var(--danger); }
+.indices__verdict.is-ok { color: var(--success); }
+@keyframes indices-pop { from { transform: scale(0.85); opacity: 0; } to { transform: none; opacity: 1; } }
