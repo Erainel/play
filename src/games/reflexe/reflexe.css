@@ -1,0 +1,22 @@
+.reflexe { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+.reflexe__rounds { display: flex; gap: 6px; justify-content: center; }
+.reflexe__pip { width: 28px; height: 6px; border-radius: 999px; background: var(--surface-2); }
+.reflexe__pip.is-current { background: var(--text-3); }
+.reflexe__pip.is-done { background: var(--grad); }
+.reflexe__area {
+  position: relative; flex: 1; min-height: 420px; border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow); border: 1px solid var(--border);
+  overflow: hidden; touch-action: manipulation; user-select: none;
+}
+.reflexe__area.is-early { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+.reflexe__center { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; }
+.reflexe__hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-2); font-weight: 600; }
+.reflexe__last { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+.reflexe__target {
+  position: absolute; transform: translate(-50%, -50%); width: 92px; height: 92px; border: none; padding: 4px;
+  border-radius: 999px; background: var(--grad); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent);
+  animation: reflexe-pop 120ms ease-out;
+}
+.reflexe__bull { width: 100%; height: 100%; border-radius: 999px; background: radial-gradient(circle, #fff 0 18%, transparent 19% 38%, #fff 39% 52%, transparent 53%); }
+@keyframes reflexe-pop { from { transform: translate(-50%, -50%) scale(0.6); } }

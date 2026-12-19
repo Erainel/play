@@ -1,2 +1,34 @@
 # play
-Mini games.
+
+Progressive web app de mini-jeux : un jeu par jour, des scores, un classement quotidien,
+un calendrier des jours réussis et des personnages à débloquer.
+
+- **Front** : React + TypeScript + Vite, installable (PWA), thème « Aurore » clair/sombre.
+- **Back** : Supabase (Auth, Postgres, Storage).
+- **Hébergement** : GitHub Pages, déployé par GitHub Actions à chaque push sur `main`.
+
+## Démarrer
+
+```bash
+npm install
+npm run dev
+```
+
+L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.example`) ;
+à défaut, elle utilise les valeurs du projet. La clé publishable est publique par nature.
+
+## Base de données
+
+Le schéma est dans `supabase/migrations/`. Côté projet Supabase :
+
+- **Authentication › Providers › Email** : désactiver « Confirm email » (les comptes
+  utilisent un pseudo, l'e-mail est une adresse interne qui ne reçoit rien).
+- Les photos des personnages vont dans le bucket public `characters` ; une ligne par
+  personnage dans la table `characters` (`name`, `photo_path`, `unlock_after_days`).
+- Le jeu de chaque jour se fixe dans `daily_games` ; sans ligne, l'app fait tourner les jeux.
+
+## Ajouter un mini-jeu
+
+1. Créer `src/games/<id>/` avec un composant qui reçoit `seed`, `character` et `onFinish`.
+2. L'ajouter à `src/games/registry.ts`.
+3. Insérer la ligne correspondante dans la table `games`.

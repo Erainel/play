@@ -1,0 +1,90 @@
+import { supabase } from './supabase'
+import { SUPABASE_URL } from './config'
+import { fallbackGameFor, getGame } from '../games/registry'
+import type { GameDef } from '../games/types'
+import { seedFromKey } from './dates'
+
+export interface Character {
+  id: number
+  name: string
+  photoUrl: string | null
+  unlockAfterDays: number
+}
+
+export interface LeaderRow {
+  rank: number
+  userId: string
+  pseudo: string
+  value: number
+}
+
+export interface DailyGame {
+  day: string
+  seed: number
+  game: GameDef
+}
+
+export async function fetchDailyGame(day: string): Promise<DailyGame> {
+  const seed = seedFromKey(day)
+  const { data } = await supabase.from('daily_games').select('game_id').eq('day', day).maybeSingle()
+  const game = (data && getGame(data.game_id)) || fallbackGameFor(seed)
+  return { day, seed, game }
+}
+
+export async function fetchCharacters(): Promise<Character[]> {
+  const { data, error } = await supabase
+    .from('characters')
+    .select('id, name, photo_path, unlock_after_days, sort_order')
+    .order('unlock_after_days')
+    .order('sort_order')
+  if (error || !data) return []
+  return data.map((c) => ({
+    id: c.id,
+    name: c.name,
+    photoUrl: c.photo_path ? `${SUPABASE_URL}/storage/v1/object/public/characters/${c.photo_path}` : null,
+    unlockAfterDays: c.unlock_after_days,
+  }))
+}
+
+export async function fetchMyWonDays(): Promise<Set<string>> {
+  const { data, error } = await supabase.from('my_won_days').select('day')
+  if (error || !data) return new Set()
+  return new Set(data.map((d) => d.day as string))
+}
+
+/** Jours où le joueur a joué (gagné ou non). */
+export async function fetchMyPlayedDays(): Promise<Set<string>> {
+  const { data, error } = await supabase.from('scores').select('day')
+  if (error || !data) return new Set()
+  return new Set(data.map((d) => d.day as string))
+}
+
+export async function saveScore(input: { day: string; gameId: string; value: number; won: boolean; characterId: number | null }) {
+  const { error } = await supabase.from('scores').insert({
+    day: input.day,
+    game_id: input.gameId,
+    value: input.value,
+    won: input.won,
+    character_id: input.characterId,
+  })
+  if (error) throw error
+}
+
+export async function fetchLeaderboard(day: string): Promise<LeaderRow[]> {
+  const { data, error } = await supabase.rpc('leaderboard', { p_day: day, p_limit: 10 })
+  if (error || !data) return []
+  return (data as { rank: number; user_id: string; pseudo: string; value: number }[]).map((r) => ({
+    rank: Number(r.rank),
+    userId: r.user_id,
+    pseudo: r.pseudo,
+    value: Number(r.value),
+  }))
+}
+
+export function unlockedCharacters(all: Character[], wonDays: number) {
+  return all.filter((c) => c.unlockAfterDays <= wonDays)
+}
+
+export function nextUnlock(all: Character[], wonDays: number): Character | undefined {
+  return all.find((c) => c.unlockAfterDays > wonDays)
+}

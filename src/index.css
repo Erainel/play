@@ -1,0 +1,118 @@
+/* Thème « Aurore » (piste D) — mode clair et mode sombre */
+:root {
+  --font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --grad: linear-gradient(140deg, #5b3cf5 0%, #9b3fe0 50%, #d23c78 100%);
+  --grad-soft: linear-gradient(140deg, #ece6ff, #ffe3ee);
+  --radius-lg: 28px;
+  --radius-md: 24px;
+  --radius-sm: 16px;
+  --nav-h: 76px;
+}
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f8f8fc;
+  --bg-glow:
+    radial-gradient(90% 38% at 0% 0%, #e6deff 0%, rgba(230, 222, 255, 0) 70%),
+    radial-gradient(80% 32% at 100% 4%, #ffddeb 0%, rgba(255, 221, 235, 0) 70%);
+  --surface: #ffffff;
+  --surface-2: #f1f0f6;
+  --surface-nav: rgba(255, 255, 255, 0.9);
+  --text: #16142b;
+  --text-2: #5e5b75;
+  --text-3: #6e6a86;
+  --accent: #5b3cf5;
+  --accent-text: #5b3cf5;
+  --border: rgba(22, 20, 43, 0.08);
+  --shadow: 0 1px 2px rgba(22, 20, 43, 0.04), 0 10px 30px -12px rgba(22, 20, 43, 0.1);
+  --shadow-hero: 0 18px 40px -16px rgba(120, 60, 230, 0.55);
+  --danger: #c8264f;
+  --success: #12805c;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c0b16;
+  --bg-glow:
+    radial-gradient(100% 40% at 50% 0%, rgba(124, 74, 255, 0.38) 0%, rgba(124, 74, 255, 0) 70%),
+    radial-gradient(70% 30% at 100% 30%, rgba(210, 60, 120, 0.18) 0%, rgba(210, 60, 120, 0) 70%);
+  --surface: rgba(255, 255, 255, 0.06);
+  --surface-2: rgba(255, 255, 255, 0.08);
+  --surface-nav: rgba(28, 26, 43, 0.92);
+  --text: #f3f1fa;
+  --text-2: #b9b4cf;
+  --text-3: #a9a4c0;
+  --accent: #7c4aff;
+  --accent-text: #c9b8ff;
+  --border: rgba(255, 255, 255, 0.08);
+  --shadow: none;
+  --shadow-hero: 0 18px 40px -16px rgba(124, 74, 255, 0.6);
+  --danger: #ff7a98;
+  --success: #5ee0b0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg-glow), var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent-text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

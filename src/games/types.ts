@@ -1,0 +1,31 @@
+import type { ComponentType } from 'react'
+import type { Character } from '../lib/data'
+
+export interface GameResult {
+  /** Valeur du score (ex. millisecondes pour un chrono). */
+  value: number
+  /** Partie gagnée : coche la case du calendrier. */
+  won: boolean
+}
+
+export interface GameProps {
+  /** Graine du jour : tous les joueurs ont la même partie. */
+  seed: number
+  character: Character | null
+  onFinish: (result: GameResult) => void
+}
+
+export interface GameDef {
+  id: string
+  name: string
+  tagline: string
+  rules: string
+  /** Libellé du type de score, ex. « Chrono ». */
+  scoreLabel: string
+  lowerIsBetter: boolean
+  requiresCharacter: boolean
+  /** Condition de victoire, en clair. */
+  winRule: string
+  formatScore: (value: number) => string
+  Component: ComponentType<GameProps>
+}
