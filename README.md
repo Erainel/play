@@ -35,6 +35,7 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `calcul` | Calcul mental | chrono + 3 s par erreur | < 45 s |
 | `attrape` | Attrape-perso (personnage requis) | points | ≥ 140 pts |
 | `penalty` | Tir au but (personnage requis) | buts sur 5 tirs | ≥ 3 buts |
+| `mots` | Mots liés : un indice, 3 ou 4 tuiles liées parmi 20, arrêt à la première erreur | tuiles trouvées (10 manches max) | ≥ 12 tuiles |
 
 Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Le profil donne accès à
 un mode entraînement (`#/essai/<id>`), non enregistré.
