@@ -4,7 +4,7 @@ import { localAddScore, localMyScores, localScoresOfDay } from './local'
 import { DEMO_CHARACTERS } from './demoCharacters'
 import { fallbackGameFor, getGame } from '../games/registry'
 import type { GameDef } from '../games/types'
-import { seedFromKey } from './dates'
+import { seedFromKey, todayKey } from './dates'
 
 export interface Character {
   id: number
@@ -28,10 +28,26 @@ export interface DailyGame {
 
 export async function fetchDailyGame(day: string): Promise<DailyGame> {
   const seed = seedFromKey(day)
-  if (IS_LOCAL) return { day, seed, game: fallbackGameFor(day) }
-  const { data } = await supabase.from('daily_games').select('game_id').eq('day', day).maybeSingle()
-  const game = (data && getGame(data.game_id)) || fallbackGameFor(day)
-  return { day, seed, game }
+  const fallback = fallbackGameFor(day)
+  if (IS_LOCAL) return { day, seed, game: localPinnedGame(day, fallback) }
+  // Le serveur fige le jeu d'un jour dès sa première demande : ajouter un jeu ne change plus un jour commencé.
+  const { data, error } = await supabase.rpc('daily_game', { p_day: day, p_fallback: fallback.id })
+  if (!error) return { day, seed, game: (typeof data === 'string' && getGame(data)) || fallback }
+  const { data: row } = await supabase.from('daily_games').select('game_id').eq('day', day).maybeSingle()
+  return { day, seed, game: (row && getGame(row.game_id)) || fallback }
+}
+
+/** Mode local : même règle que daily_game côté serveur, mémorisée sur l'appareil. */
+function localPinnedGame(day: string, fallback: GameDef): GameDef {
+  if (day > todayKey()) return fallback
+  try {
+    const pins = JSON.parse(localStorage.getItem('play-daily-games') || '{}') as Record<string, string>
+    const pinned = pins[day] && getGame(pins[day])
+    if (pinned) return pinned
+    pins[day] = fallback.id
+    localStorage.setItem('play-daily-games', JSON.stringify(pins))
+  } catch { /* stockage indisponible */ }
+  return fallback
 }
 
 /** Photo livrée avec l'app (« app:nom.webp », dossier public/characters) ou rangée dans le bucket « characters ». */
@@ -83,9 +99,10 @@ export async function saveScore(input: { day: string; gameId: string; value: num
   if (error) throw error
 }
 
-export async function fetchLeaderboard(day: string): Promise<LeaderRow[]> {
-  if (IS_LOCAL) return localLeaderboard(day)
-  const { data, error } = await supabase.rpc('leaderboard', { p_day: day, p_limit: 10 })
+/** Top 10 d'un jour pour le jeu du jour : meilleure partie de chaque joueur. */
+export async function fetchLeaderboard(day: string, gameId: string): Promise<LeaderRow[]> {
+  if (IS_LOCAL) return localLeaderboard(day, gameId)
+  const { data, error } = await supabase.rpc('leaderboard', { p_day: day, p_game_id: gameId, p_limit: 10 })
   if (error || !data) return []
   return (data as { rank: number; user_id: string; pseudo: string; value: number }[]).map((r) => ({
     rank: Number(r.rank),
@@ -104,10 +121,10 @@ export function nextUnlock(all: Character[], wonDays: number): Character | undef
 }
 
 /** Même règle que la fonction SQL leaderboard : meilleur score de chaque joueur, top 10. */
-async function localLeaderboard(day: string): Promise<LeaderRow[]> {
-  const scores = localScoresOfDay(day)
+async function localLeaderboard(day: string, gameId: string): Promise<LeaderRow[]> {
+  const scores = localScoresOfDay(day).filter((s) => s.gameId === gameId)
   if (!scores.length) return []
-  const game = getGame(scores[0].gameId)
+  const game = getGame(gameId)
   const lower = game?.lowerIsBetter ?? false
   const best = new Map<string, { pseudo: string; value: number; at: number }>()
   for (const s of scores) {

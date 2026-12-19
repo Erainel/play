@@ -18,7 +18,8 @@ export default function Leaderboard() {
   useEffect(() => {
     let alive = true
     setRows(null)
-    Promise.all([fetchLeaderboard(day), fetchDailyGame(day)]).then(([r, g]) => {
+    fetchDailyGame(day).then(async (g) => {
+      const r = await fetchLeaderboard(day, g.game.id)
       if (alive) { setRows(r); setDaily(g) }
     })
     return () => { alive = false }
