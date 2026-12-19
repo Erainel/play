@@ -12,3 +12,16 @@
 @keyframes game-flash { from { opacity: 1; transform: translate(-50%, 0); } to { opacity: 0; transform: translate(-50%, -24px); } }
 .shake { animation: game-shake 300ms; }
 @keyframes game-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.stage__overlay { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; text-align: center; padding: 24px; background: rgba(12, 11, 22, 0.42); color: #fff; backdrop-filter: blur(2px); z-index: 5; }
+.stage__keys { font-size: 13px; color: rgba(255, 255, 255, 0.85); max-width: 280px; margin: 0; }
+/* Jeux sur canvas */
+.cgame__stage { position: relative; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); background: #130835; }
+.cgame__stage canvas { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.cgame__pad { display: flex; gap: 10px; }
+.cgame__btn {
+  flex: 1; min-height: 60px; border-radius: 18px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font: inherit; font-size: 18px; font-weight: 800; box-shadow: var(--shadow); touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.cgame__btn.is-main { flex: 1.6; border: 0; color: #fff; background: var(--grad); }
+.cgame__btn:active, .cgame__btn.is-down { transform: scale(0.97); filter: brightness(1.1); }
+.cgame__help { margin: 0; text-align: center; font-size: 13px; }
