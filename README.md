@@ -45,6 +45,11 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Seul le jeu du jour
 est jouable (pas de mode entraînement).
 
+Installation : à la première ouverture, un bandeau propose d'installer l'app (`src/components/Install.tsx`).
+Sur Android et Chrome, le bouton ouvre la boîte d'installation du navigateur ; sur iPhone, il explique le geste
+Partager → « Sur l'écran d'accueil » ; depuis WhatsApp, Messenger, etc., il invite à ouvrir le lien dans le navigateur.
+« Plus tard » le cache 7 jours ; la même aide reste dans le profil tant que l'app n'est pas installée.
+
 ## Base de données
 
 Le schéma est dans `supabase/migrations/`, à appliquer dans l'ordre (déjà fait sur le projet) :

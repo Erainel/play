@@ -2,6 +2,8 @@ import { Header } from '../components/Header'
 import { IS_LOCAL } from '../lib/config'
 import { useAuth } from '../lib/auth'
 import { useTheme, type ThemePref } from '../lib/theme'
+import { useInstall } from '../lib/install'
+import { InstallSteps } from '../components/Install'
 
 const options: { value: ThemePref; label: string }[] = [
   { value: 'system', label: 'Auto' },
@@ -12,6 +14,7 @@ const options: { value: ThemePref; label: string }[] = [
 export default function Profile() {
   const { pseudo, signOut } = useAuth()
   const { pref, setPref } = useTheme()
+  const { platform } = useInstall()
   return (
     <div className="page">
       <Header />
@@ -27,6 +30,15 @@ export default function Profile() {
             ))}
           </div>
         </section>
+        {platform !== 'installed' && (
+          <section className="card">
+            <div>
+              <h2 className="card__title">Installer l'app</h2>
+              <p className="muted small">Ajoutez play à l'écran d'accueil pour l'ouvrir en un geste, en plein écran.</p>
+            </div>
+            <InstallSteps />
+          </section>
+        )}
         {IS_LOCAL && (
           <p className="muted small">Mode local : votre compte et vos scores sont enregistrés sur cet appareil uniquement.</p>
         )}

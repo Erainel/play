@@ -6,6 +6,7 @@ import { IconClock, IconLock, IconPlay, IconUser } from '../components/Icons'
 import { formatLong, parseKey } from '../lib/dates'
 import { nextUnlock, unlockedCharacters } from '../lib/data'
 import { useProgress } from '../lib/useProgress'
+import { InstallBanner } from '../components/Install'
 
 export default function Home() {
   const p = useProgress()
@@ -24,6 +25,7 @@ export default function Home() {
   return (
     <div className="page">
       <Header streak={p.streak} />
+      <InstallBanner />
       <main className="stack">
         <div>
           <p className="muted">{formatLong(p.today)}</p>
