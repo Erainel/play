@@ -40,6 +40,7 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `flechettes` | Fléchettes : on lance d'un glissement du doigt, 3 volées de 3 | points | ≥ 150 points |
 | `indices` | Trois indices : un partenaire (personnage) fait deviner 5 mots, jusqu'à 3 mots-indices chacun ; banque de 1000 mots dans `src/games/indices/banque.txt` (`node scripts/indices.mjs` la vérifie et régénère `data.json`) | 3, 2 ou 1 point par mot selon l'indice | ≥ 3 mots trouvés |
 | `kart` | Kart des neiges : course 3D de 2 tours contre 5 rivaux (têtes des personnages débloqués), objets à ramasser dans les cadeaux (boule de neige, boule téléguidée, comète bleue, clémentine, traîneau-fusée, chocolat chaud) | Temps de course (le plus court gagne) | Finir dans les 3 premiers |
+| `memory` | Memory : 20 cartes, 10 paires de têtes des personnages débloqués (complétées par des figures de Noël) ; jeu mélangé à chaque partie | Nombre de cartes retournées (le plus petit gagne, minimum 20) | ≤ 46 retournements |
 
 Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Le profil donne accès à
 un mode entraînement (`#/essai/<id>`), non enregistré.
