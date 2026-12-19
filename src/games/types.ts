@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, LazyExoticComponent } from 'react'
 import type { Character } from '../lib/data'
 
 export interface GameResult {
@@ -30,5 +30,6 @@ export interface GameDef {
   /** Condition de victoire, en clair. */
   winRule: string
   formatScore: (value: number) => string
-  Component: ComponentType<GameProps>
+  /** Composant du jeu ; peut être chargé à la demande (React.lazy) pour les jeux lourds. */
+  Component: ComponentType<GameProps> | LazyExoticComponent<ComponentType<GameProps>>
 }

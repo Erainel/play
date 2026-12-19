@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { IconLeft } from '../components/Icons'
@@ -84,7 +84,9 @@ export default function Play() {
       {current === 'play' && (
         <main className="stack stack--grow">
           {!game.requiresCharacter && <p className="muted">{game.rules}</p>}
-          <game.Component key={attempt} seed={seed} character={character} characters={available} onFinish={finish} />
+          <Suspense fallback={<p className="muted">Chargement du jeu…</p>}>
+            <game.Component key={attempt} seed={seed} character={character} characters={available} onFinish={finish} />
+          </Suspense>
         </main>
       )}
 

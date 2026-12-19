@@ -10,9 +10,10 @@ import { drive } from './drive/def'
 import { toits } from './toits/def'
 import { flechettes } from './flechettes/def'
 import { indices } from './indices/def'
+import { kart } from './kart/def'
 
 /** Tous les mini-jeux disponibles. Ajouter un jeu = l'ajouter ici (et dans la table games). */
-export const GAMES: GameDef[] = [reflexe, calcul, attrape, penalty, mots, boules, drive, toits, flechettes, indices]
+export const GAMES: GameDef[] = [reflexe, calcul, attrape, penalty, mots, boules, drive, toits, flechettes, indices, kart]
 
 export function getGame(id: string): GameDef | undefined {
   return GAMES.find((g) => g.id === id)

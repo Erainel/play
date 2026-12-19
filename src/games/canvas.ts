@@ -7,7 +7,7 @@ import { hueOf, initials } from '../components/Avatar'
  * Tête d'un personnage prête à dessiner : sa photo détourée si elle existe, sinon un rond
  * à sa couleur avec ses initiales. Sans personnage, un visage neutre.
  */
-export function faceSprite(c: Character | null): HTMLCanvasElement {
+export function faceSprite(c: Character | null, onLoad?: () => void): HTMLCanvasElement {
   const S = 160
   const cv = document.createElement('canvas')
   cv.width = S
@@ -47,6 +47,7 @@ export function faceSprite(c: Character | null): HTMLCanvasElement {
       const w = img.naturalWidth * r, h = img.naturalHeight * r
       x.clearRect(0, 0, S, S)
       x.drawImage(img, (S - w) / 2, (S - h) / 2, w, h)
+      onLoad?.()
     }
     img.src = c.photoUrl
   }
