@@ -139,6 +139,3 @@
 .title + .muted { margin-top: 6px; }
 
 /* Entraînement (profil) */
-.practice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.practice__item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); color: inherit; text-decoration: none; line-height: 1.3; }
-.practice__icon { flex: none; width: 34px; height: 34px; border-radius: 999px; background: var(--grad); color: #fff; display: inline-flex; align-items: center; justify-content: center; }
