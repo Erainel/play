@@ -20,9 +20,10 @@ export function goalChance(power: number, aim: number) {
   return 0.05 + 0.9 * Math.pow(quality(power) * quality(aim), 0.8)
 }
 
-/** Position d'un curseur qui fait l'aller-retour sur la barre (0 → 1 → 0). */
-function oscillate(t: number, period: number, phase: number) {
-  return 0.5 - 0.5 * Math.cos(((t / period) + phase) * Math.PI * 2)
+/** Position d'un curseur qui fait l'aller-retour sur la barre (0 → 1 → 0) à vitesse constante. */
+export function oscillate(t: number, period: number, phase: number) {
+  const u = (((t / period) + phase) % 1 + 1) % 1
+  return u < 0.5 ? u * 2 : 2 - u * 2
 }
 
 function Face({ character, size, label }: { character: Character | null; size: number; label: string }) {
@@ -50,7 +51,7 @@ export default function Penalty({ seed, character, characters, onFinish }: GameP
 
   const [phase, setPhase] = useState<Phase>('intro')
   const [i, setI] = useState(0)
-  const [cursor, setCursor] = useState(0.5)
+  const cursorEl = useRef<HTMLSpanElement>(null)
   const [power, setPower] = useState<number | null>(null)
   const [aim, setAim] = useState<number | null>(null)
   const [results, setResults] = useState<boolean[]>([])
@@ -62,15 +63,23 @@ export default function Penalty({ seed, character, characters, onFinish }: GameP
   useEffect(() => { finishRef.current = onFinish }, [onFinish])
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
 
-  // Animation du curseur actif.
+  // Position du curseur actif à un instant donné : l'affichage et l'arrêt utilisent le même calcul.
+  const cursorAt = (now: number) => {
+    const cfg = setup.shots[i]
+    return phase === 'power' ? oscillate(now - t0.current, cfg.powerPeriod, cfg.phase) : oscillate(now - t0.current, cfg.aimPeriod, cfg.phase + 0.37)
+  }
+  const cursorAtRef = useRef(cursorAt)
+  cursorAtRef.current = cursorAt
+
+  // Animation du curseur actif : on déplace l'élément directement, sans re-rendu React à chaque image.
   useEffect(() => {
     if (phase !== 'power' && phase !== 'aim') return
-    const cfg = setup.shots[i]
-    const period = phase === 'power' ? cfg.powerPeriod : cfg.aimPeriod
     t0.current = performance.now()
+    if (cursorEl.current) cursorEl.current.style.left = `${cursorAtRef.current(t0.current) * 100}%`
     let raf = 0
     const tick = (now: number) => {
-      setCursor(oscillate(now - t0.current, period, phase === 'power' ? cfg.phase : cfg.phase + 0.37))
+      const el = cursorEl.current
+      if (el) el.style.left = `${cursorAtRef.current(now) * 100}%`
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
@@ -116,19 +125,23 @@ export default function Penalty({ seed, character, characters, onFinish }: GameP
     }, 1900)
   }
 
-  function stop() {
+  // Arrêt à l'instant exact de l'appui (horodatage de l'événement), pas à la dernière image affichée.
+  function stop(at: number) {
+    if (phase !== 'power' && phase !== 'aim') return
+    const pos = cursorAtRef.current(Math.min(at, performance.now()))
+    if (cursorEl.current) cursorEl.current.style.left = `${pos * 100}%`
     if (phase === 'power') {
-      setPower(cursor)
+      setPower(pos)
       setPhase('aim')
-    } else if (phase === 'aim') {
-      setAim(cursor)
-      shoot(power ?? 0.5, cursor)
+    } else {
+      setAim(pos)
+      shoot(power ?? 0.5, pos)
     }
   }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); stop() }
+      if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); stop(e.timeStamp) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -141,7 +154,7 @@ export default function Penalty({ seed, character, characters, onFinish }: GameP
     <div className={'penalty__bar' + (active ? ' is-active' : '')}>
       <div className="penalty__barhead"><span>{title}</span>{value !== null && <span className="penalty__q">{Math.round(quality(value) * 100)} %</span>}</div>
       <div className="penalty__track">
-        <span className="penalty__cursor" style={{ left: `${(value ?? (active ? cursor : 0.5)) * 100}%`, opacity: value !== null || active ? 1 : 0.25 }} />
+        <span className="penalty__cursor" ref={active ? cursorEl : undefined} style={{ left: active ? undefined : `${(value ?? 0.5) * 100}%`, opacity: value !== null || active ? 1 : 0.25 }} />
       </div>
     </div>
   )
@@ -193,7 +206,7 @@ export default function Penalty({ seed, character, characters, onFinish }: GameP
       {bar('Puissance', power, phase === 'power')}
       {bar('Précision', aim, phase === 'aim')}
 
-      <button className="btn btn--grad penalty__stop" onClick={stop} disabled={phase !== 'power' && phase !== 'aim'}>
+      <button className="btn btn--grad penalty__stop" onPointerDown={(e) => { e.preventDefault(); stop(e.timeStamp) }} onContextMenu={(e) => e.preventDefault()} disabled={phase !== 'power' && phase !== 'aim'}>
         {phase === 'aim' ? 'Tirer !' : 'Stop'}
       </button>
     </div>

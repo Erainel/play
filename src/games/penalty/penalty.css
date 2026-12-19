@@ -44,6 +44,7 @@
   position: relative; height: 22px; border-radius: 999px; border: 1px solid var(--border);
   background: linear-gradient(90deg, #e5484d 0%, #f5a524 22%, #2fbf71 42%, #2fbf71 58%, #f5a524 78%, #e5484d 100%);
 }
-.penalty__cursor { position: absolute; top: -6px; width: 8px; height: 34px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 2px #1d1a33, 0 3px 8px rgba(0, 0, 0, 0.3); }
+.penalty__cursor { position: absolute; will-change: left; top: -6px; width: 8px; height: 34px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 2px #1d1a33, 0 3px 8px rgba(0, 0, 0, 0.3); }
 .penalty__stop { min-height: 58px; font-size: 20px; }
 
+.penalty__stop { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
