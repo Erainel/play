@@ -13,6 +13,7 @@ export interface GameProps {
   seed: number
   character: Character | null
   /** Tous les personnages (débloqués ou non), pour les jeux qui en affichent d'autres. */
+  /** Personnages débloqués par le joueur : adversaires, gardiens, leurres… */
   characters: Character[]
   onFinish: (result: GameResult) => void
 }

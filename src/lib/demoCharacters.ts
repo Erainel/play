@@ -1,11 +1,11 @@
-import type { Character } from './data'
+import { characterPhoto, type Character } from './data'
 
-// Personnages de démonstration (sans photo) pour le mode local.
-// Les vrais personnages, avec leur photo, viendront de la table « characters ».
+// Personnages du mode local, comme dans la table « characters » :
+// Pierrot et Rosy (photos dans public/characters), puis des personnages de démonstration sans photo.
 export const DEMO_CHARACTERS: Character[] = [
-  { id: 1, name: 'Aurore', photoUrl: null, unlockAfterDays: 0 },
-  { id: 2, name: 'Basile', photoUrl: null, unlockAfterDays: 0 },
-  { id: 3, name: 'Capucine', photoUrl: null, unlockAfterDays: 0 },
+  { id: 1, name: 'Pierrot', photoUrl: characterPhoto('app:pierrot.webp'), unlockAfterDays: 0 },
+  { id: 2, name: 'Rosy', photoUrl: characterPhoto('app:rosy.webp'), unlockAfterDays: 0 },
+  { id: 3, name: 'Capucine', photoUrl: null, unlockAfterDays: 2 },
   { id: 4, name: 'Dorian', photoUrl: null, unlockAfterDays: 3 },
   { id: 5, name: 'Elsa', photoUrl: null, unlockAfterDays: 5 },
   { id: 6, name: 'Félix', photoUrl: null, unlockAfterDays: 7 },

@@ -84,7 +84,7 @@ export default function Play() {
       {current === 'play' && (
         <main className="stack stack--grow">
           {!game.requiresCharacter && <p className="muted">{game.rules}</p>}
-          <game.Component key={attempt} seed={seed} character={character} characters={p.characters} onFinish={finish} />
+          <game.Component key={attempt} seed={seed} character={character} characters={available} onFinish={finish} />
         </main>
       )}
 

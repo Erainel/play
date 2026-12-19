@@ -34,6 +34,12 @@ export async function fetchDailyGame(day: string): Promise<DailyGame> {
   return { day, seed, game }
 }
 
+/** Photo livrée avec l'app (« app:nom.webp », dossier public/characters) ou rangée dans le bucket « characters ». */
+export function characterPhoto(path: string) {
+  if (path.startsWith('app:')) return `${import.meta.env.BASE_URL}characters/${path.slice(4)}`
+  return `${SUPABASE_URL}/storage/v1/object/public/characters/${path}`
+}
+
 export async function fetchCharacters(): Promise<Character[]> {
   if (IS_LOCAL) return DEMO_CHARACTERS
   const { data, error } = await supabase
@@ -45,7 +51,7 @@ export async function fetchCharacters(): Promise<Character[]> {
   return data.map((c) => ({
     id: c.id,
     name: c.name,
-    photoUrl: c.photo_path ? `${SUPABASE_URL}/storage/v1/object/public/characters/${c.photo_path}` : null,
+    photoUrl: c.photo_path ? characterPhoto(c.photo_path) : null,
     unlockAfterDays: c.unlock_after_days,
   }))
 }
