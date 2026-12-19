@@ -1,4 +1,4 @@
-// Trois indices : un partenaire fait deviner un mot avec jusqu'à trois mots-indices.
+// Mot de passe : un partenaire fait deviner un mot avec jusqu'à trois mots-indices.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../types'
 import type { Character } from '../../lib/data'

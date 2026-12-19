@@ -1,4 +1,4 @@
-// Vérifie la banque de « Trois indices » et génère src/games/indices/data.json.
+// Vérifie la banque de « Mot de passe » et génère src/games/indices/data.json.
 // Usage : node scripts/indices.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 

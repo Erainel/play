@@ -7,7 +7,7 @@ export const MOTS_WIN = 12
 
 export const mots: GameDef = {
   id: 'mots',
-  name: 'Mots liés',
+  name: 'Code Name',
   tagline: 'Un indice, trouvez les tuiles qui vont avec.',
   rules: `Un mot-indice et ${MOTS_TILES} tuiles. Touchez les 3 ou 4 tuiles liées à l'indice. Une seule erreur et la partie s'arrête. ${MOTS_ROUNDS} manches au plus.`,
   scoreLabel: 'Tuiles',

@@ -1,4 +1,4 @@
-# Banque de « Trois indices » : mot à deviner : indice 1, indice 2, indice 3
+# Banque de « Mot de passe » : mot à deviner : indice 1, indice 2, indice 3
 # Les indices vont du plus vague au plus évident et ne sont jamais de la même famille que le mot.
 # Variantes acceptées après une barre oblique : vélo/bicyclette.
 # Animaux

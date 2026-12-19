@@ -1,4 +1,4 @@
-# Banque du jeu « Mots liés »
+# Banque du jeu « Code Name »
 # Une ligne par indice :  Indice : tuiles liées | tuiles proches
 # - « tuiles liées » : bonnes réponses possibles pour cet indice (3 ou 4 sont tirées à chaque manche).
 # - « tuiles proches » : tuiles trop voisines de l'indice pour servir de piège ; elles ne sont jamais
