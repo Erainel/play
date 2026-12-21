@@ -1,7 +1,7 @@
 import type { GameDef } from '../types'
 import Reflexe from './Reflexe'
 
-export const WIN_THRESHOLD_MS = 450
+export const WIN_THRESHOLD_MS = 550
 
 export const reflexe: GameDef = {
   id: 'reflexe',
@@ -11,7 +11,7 @@ export const reflexe: GameDef = {
   scoreLabel: 'Chrono',
   lowerIsBetter: true,
   requiresCharacter: true,
-  winRule: `Moyenne sous ${WIN_THRESHOLD_MS} ms`,
+  winRule: `Moyenne de ${WIN_THRESHOLD_MS} ms ou moins sur les 5 manches`,
   formatScore: (v) => `${(v / 1000).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} s`,
   Component: Reflexe,
 }

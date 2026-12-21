@@ -12,4 +12,5 @@ export const IconLock = ({ size = 18 }: P) => <svg {...base(size)}><rect x="5" y
 export const IconLeft = ({ size = 18 }: P) => <svg {...base(size)}><path d="M15 5l-7 7 7 7" /></svg>
 export const IconRight = ({ size = 18 }: P) => <svg {...base(size)}><path d="M9 5l7 7-7 7" /></svg>
 export const IconCrown = ({ size = 22 }: P) => <svg {...base(size)}><path d="M4 8l4 4 4-7 4 7 4-4-2 11H6z" /></svg>
+export const IconTarget = ({ size = 18 }: P) => <svg {...base(size)}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /></svg>
 export const IconPlay = ({ size = 18 }: P) => <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" /></svg>

@@ -14,7 +14,7 @@ export const calcul: GameDef = {
   scoreLabel: 'Chrono',
   lowerIsBetter: true,
   requiresCharacter: false,
-  winRule: `Terminer en moins de ${CALCUL_WIN_MS / 1000} s, pénalités comprises`,
+  winRule: `Terminer en ${CALCUL_WIN_MS / 1000} s ou moins, pénalités comprises`,
   formatScore: (v) => formatSeconds(v, 2),
   Component: Calcul,
 }

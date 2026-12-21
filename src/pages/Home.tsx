@@ -2,14 +2,17 @@ import { Link } from 'react-router-dom'
 import { Header } from '../components/Header'
 import { MonthCalendar } from '../components/MonthCalendar'
 import { Avatar } from '../components/Avatar'
-import { IconClock, IconLock, IconPlay, IconUser } from '../components/Icons'
+import { IconClock, IconLock, IconPlay, IconTarget, IconUser } from '../components/Icons'
 import { formatLong, parseKey } from '../lib/dates'
 import { nextUnlock, unlockedCharacters } from '../lib/data'
 import { useProgress } from '../lib/useProgress'
 import { InstallBanner } from '../components/Install'
+import { UnlockCinematic } from '../components/Unlock'
+import { useAuth } from '../lib/auth'
 
 export default function Home() {
   const p = useProgress()
+  const { user } = useAuth()
   const d = parseKey(p.today)
   const year = d.getUTCFullYear()
   const month = d.getUTCMonth()
@@ -26,6 +29,7 @@ export default function Home() {
     <div className="page">
       <Header streak={p.streak} />
       <InstallBanner />
+      <UnlockCinematic userId={user?.id} characters={p.characters} wonCount={p.won.size} ready={!p.loading} />
       <main className="stack">
         <div>
           <p className="muted">{formatLong(p.today)}</p>
@@ -43,6 +47,12 @@ export default function Home() {
             <div className="hero__meta">
               <span><IconClock />{game.scoreLabel}</span>
               {game.requiresCharacter && <span><IconUser />Personnage à choisir</span>}
+            </div>
+          )}
+          {game && (
+            <div className="goal goal--hero">
+              <IconTarget />
+              <span><span className="goal__label">Pour réussir la journée</span>{game.winRule}</span>
             </div>
           )}
           <Link to="/jouer" className="btn btn--light">

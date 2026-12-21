@@ -160,3 +160,62 @@
 .install__foot { display: flex; justify-content: space-between; }
 .install__foot .link { background: none; border: none; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 [data-theme='dark'] .install { background: #1c1a2b; border-color: rgba(255, 255, 255, 0.12); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55); }
+
+/* Objectif du jour */
+.goal { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--surface); border: 1.5px solid var(--accent); font-weight: 700; font-size: 15px; line-height: 1.3; }
+.goal > svg { flex: none; color: var(--accent); width: 26px; height: 26px; }
+.goal__label { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent-text); margin-bottom: 2px; }
+.goal.is-won { border-color: var(--success); }
+.goal.is-won > svg, .goal.is-won .goal__label { color: var(--success); }
+.goal--hero { background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.35); color: #fff; }
+.goal--hero > svg, .goal--hero .goal__label { color: #fff; }
+.goal--hero .goal__label { opacity: 0.85; }
+
+/* Cinématique de déblocage d'un personnage */
+.unlock {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; overflow: hidden; padding: 24px;
+  background: radial-gradient(circle at 50% 40%, #3a1c9e 0%, #1a0b4d 45%, #0b0620 100%); color: #fff; text-align: center;
+  animation: unlock-fade 400ms ease both;
+}
+@keyframes unlock-fade { from { opacity: 0; } }
+.unlock__rays {
+  position: absolute; left: 50%; top: 40%; width: 220vmax; height: 220vmax; margin: -110vmax 0 0 -110vmax; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 209, 102, 0.16) 0deg 8deg, transparent 8deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 55%); mask: radial-gradient(circle, #000 0%, transparent 55%);
+  animation: unlock-rays-in 600ms 1100ms ease-out forwards, unlock-spin 24s linear infinite;
+}
+@keyframes unlock-rays-in { to { opacity: 1; } }
+@keyframes unlock-spin { to { transform: rotate(360deg); } }
+.unlock__stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 340px; }
+.unlock__portrait { position: relative; width: 190px; height: 190px; display: grid; place-items: center; margin-bottom: 10px; }
+.unlock__halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 209, 102, 0.75) 0%, rgba(210, 60, 120, 0.35) 45%, transparent 70%); opacity: 0; transform: scale(0.4); animation: unlock-halo 900ms 1150ms cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes unlock-halo { to { opacity: 1; transform: scale(1.25); } }
+.unlock__avatar { position: relative; display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.9), 0 20px 50px rgba(0, 0, 0, 0.45); filter: brightness(0) saturate(0); transform: scale(0.7); animation: unlock-reveal 900ms 1150ms cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes unlock-reveal { 60% { filter: brightness(1.6) saturate(1); transform: scale(1.12); } to { filter: none; transform: scale(1); } }
+.unlock__lock {
+  position: absolute; width: 72px; height: 72px; border-radius: 22px; display: grid; place-items: center;
+  background: linear-gradient(140deg, #ffd166, #f28c28); color: #3a1c00; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  animation: unlock-lock 1200ms cubic-bezier(.3, .7, .4, 1) forwards;
+}
+@keyframes unlock-lock {
+  0% { transform: translateY(-60px) scale(0.4); opacity: 0; }
+  30% { transform: translateY(0) scale(1); opacity: 1; }
+  45% { transform: rotate(-14deg); } 55% { transform: rotate(12deg); } 65% { transform: rotate(-8deg); } 75% { transform: rotate(0); }
+  88% { transform: scale(1.25); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.unlock__flash { position: absolute; inset: -30px; border-radius: 50%; background: #fff; opacity: 0; animation: unlock-flash 500ms 1100ms ease-out; }
+@keyframes unlock-flash { 0% { opacity: 0.9; transform: scale(0.3); } 100% { opacity: 0; transform: scale(1.4); } }
+.unlock__spark { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px; border-radius: 2px; background: #ffd166; opacity: 0; transform: rotate(var(--a)); animation: unlock-spark 900ms 1150ms ease-out forwards; }
+.unlock__spark:nth-child(odd) { background: #ff7eb6; width: 7px; height: 7px; }
+@keyframes unlock-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(0.4) rotate(180deg); } }
+.unlock__kicker, .unlock__name, .unlock__sub, .unlock__btn { opacity: 0; animation: unlock-up 500ms ease-out forwards; }
+.unlock__kicker { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #ffd166; animation-delay: 1500ms; }
+.unlock__name { margin: 0; font-size: 44px; font-weight: 900; letter-spacing: -1px; line-height: 1.05; animation-delay: 1650ms; }
+.unlock__sub { margin: 0 0 10px; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, 0.82); animation-delay: 1800ms; }
+.unlock__btn { min-width: 200px; animation-delay: 2100ms; }
+@keyframes unlock-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .unlock *, .unlock { animation-duration: 1ms !important; animation-delay: 0ms !important; }
+  .unlock__rays { animation: none; opacity: 1; }
+}

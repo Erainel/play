@@ -1,15 +1,18 @@
 import { Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
-import { IconLeft } from '../components/Icons'
+import { IconLeft, IconTarget } from '../components/Icons'
 import { saveScore, unlockedCharacters, type Character } from '../lib/data'
 import type { GameResult } from '../games/types'
 import { useProgress } from '../lib/useProgress'
+import { UnlockCinematic } from '../components/Unlock'
+import { useAuth } from '../lib/auth'
 
 type Step = 'pick' | 'play' | 'result'
 
 export default function Play() {
   const p = useProgress()
+  const { user } = useAuth()
   const game = p.daily?.game
   const seed = p.daily?.seed
   const [step, setStep] = useState<Step | null>(null)
@@ -41,6 +44,13 @@ export default function Play() {
     setStep(game!.requiresCharacter ? 'pick' : 'play')
   }
 
+  const goal = (
+    <div className={'goal' + (result?.won ? ' is-won' : '')}>
+      <IconTarget />
+      <span><span className="goal__label">{result?.won ? 'Objectif atteint' : 'Pour réussir la journée'}</span>{game.winRule}</span>
+    </div>
+  )
+
   return (
     <div className="page page--game">
       <header className="header">
@@ -55,6 +65,7 @@ export default function Play() {
             <h2 className="title title--sm">Choisissez un personnage</h2>
             <p className="muted">{game.rules}</p>
           </div>
+          {goal}
           <ul className="chars">
             {available.map((c) => (
               <li key={c.id}>
@@ -78,6 +89,7 @@ export default function Play() {
       {current === 'play' && (
         <main className="stack stack--grow">
           {!game.requiresCharacter && <p className="muted">{game.rules}</p>}
+          {goal}
           <Suspense fallback={<p className="muted">Chargement du jeu…</p>}>
             <game.Component key={attempt} seed={seed} character={character} characters={available} onFinish={finish} />
           </Suspense>
@@ -86,13 +98,15 @@ export default function Play() {
 
       {current === 'result' && result && (
         <main className="stack">
+          <UnlockCinematic userId={user?.id} characters={p.characters} wonCount={p.won.size} ready={!p.loading} />
           <section className={'result' + (result.won ? ' is-won' : '')}>
             <span className="hero__tag">{result.won ? 'DÉFI RÉUSSI' : 'PAS CETTE FOIS'}</span>
             <p className="result__score">{game.formatScore(result.value)}</p>
             <p>
-              {result.won ? 'La case du jour est cochée dans votre calendrier.' : `Objectif : ${game.winRule.toLowerCase()}. Vous pouvez réessayer autant de fois que vous voulez.`}
+              {result.won ? 'La case du jour est cochée dans votre calendrier.' : "Ce n'est pas encore suffisant pour réussir la journée. Vous pouvez réessayer autant de fois que vous voulez."}
             </p>
           </section>
+          {goal}
           {saveError && <p className="error" role="alert">Score non enregistré : {saveError}</p>}
           <button className="btn btn--grad" onClick={replay}>Rejouer</button>
           <Link to="/classement" className="btn btn--ghost">Voir le classement</Link>
