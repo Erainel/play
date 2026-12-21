@@ -25,10 +25,18 @@ export default function Reflexe({ seed, character, onFinish }: GameProps) {
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
+  // Le chronomètre part quand la cible est réellement affichée (image où elle est dessinée),
+  // et non quand on demande son affichage : le temps de rendu n'est plus compté au joueur.
+  useEffect(() => {
+    if (phase !== 'go') return
+    const raf = requestAnimationFrame((t) => { if (!shownAt.current) shownAt.current = t })
+    return () => cancelAnimationFrame(raf)
+  }, [phase])
+
   function startRound() {
     setPhase('waiting')
     timer.current = window.setTimeout(() => {
-      shownAt.current = performance.now()
+      shownAt.current = 0
       setPhase('go')
     }, plan[round].delay)
   }
@@ -55,7 +63,9 @@ export default function Reflexe({ seed, character, onFinish }: GameProps) {
   function onTargetDown(e: React.PointerEvent) {
     e.stopPropagation()
     if (phase !== 'go') return
-    const ms = Math.round(performance.now() - shownAt.current)
+    // Heure exacte du toucher (horodatage de l'événement), pas celle où l'app le traite.
+    const at = Math.min(e.timeStamp || performance.now(), performance.now())
+    const ms = Math.max(0, Math.round(at - (shownAt.current || at)))
     setPhase('ready')
     record(ms)
   }
