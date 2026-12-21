@@ -1,40 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { GameProps } from '../types'
-import { rng } from '../../lib/random'
+import { makeQuestions } from './questions'
 import { formatSeconds } from '../format'
 import { useStopwatch } from '../useStopwatch'
 import { CALCUL_PENALTY_MS, CALCUL_QUESTIONS, CALCUL_WIN_MS } from './def'
 import '../common.css'
 import './calcul.css'
 
-interface Question { text: string; answer: number }
-
-/** Même série de calculs pour tout le monde ce jour-là, de plus en plus difficile. */
-export function makeQuestions(seed: number): Question[] {
-  const r = rng(seed)
-  const int = (a: number, b: number) => a + Math.floor(r() * (b - a + 1))
-  return Array.from({ length: CALCUL_QUESTIONS }, (_, i) => {
-    if (i < 3) {
-      const a = int(12, 59), b = int(11, 39)
-      return r() < 0.5 ? { text: `${a} + ${b}`, answer: a + b } : { text: `${a + b} − ${b}`, answer: a }
-    }
-    if (i < 6) {
-      const a = int(3, 9), b = int(4, 12)
-      return { text: `${a} × ${b}`, answer: a * b }
-    }
-    if (i < 8) {
-      const a = int(48, 160), b = int(27, 89)
-      return r() < 0.5 ? { text: `${a} + ${b}`, answer: a + b } : { text: `${a} − ${b}`, answer: a - b }
-    }
-    const a = int(11, 19), b = int(3, 9)
-    return r() < 0.5 ? { text: `${a} × ${b}`, answer: a * b } : { text: `${a * b} ÷ ${b}`, answer: a }
-  })
-}
-
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK']
 
-export default function Calcul({ seed, onFinish }: GameProps) {
-  const questions = useMemo(() => makeQuestions(seed), [seed])
+export default function Calcul({ onFinish }: GameProps) {
+  // Nouvelle série à chaque partie : rejouer ne permet pas de retenir les réponses.
+  const questions = useMemo(() => makeQuestions(Math.floor(Math.random() * 2 ** 31), CALCUL_QUESTIONS), [])
   const [started, setStarted] = useState(false)
   const [i, setI] = useState(0)
   const [input, setInput] = useState('')
