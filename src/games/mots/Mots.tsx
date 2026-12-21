@@ -10,8 +10,9 @@ import './mots.css'
 /** Longueur du plus long morceau insécable, pour adapter la taille du texte à la place disponible. */
 const fit = (w: string) => ({ '--len': Math.max(...w.split(/[ -]/).map((p, i, a) => p.length + (i < a.length - 1 ? 1 : 0))) }) as React.CSSProperties
 
-export default function Mots({ seed, onFinish }: GameProps) {
-  const rounds = useMemo(() => makeRounds(rng(seed ^ 0x5eed)), [seed])
+export default function Mots({ onFinish }: GameProps) {
+  // Nouvelles grilles à chaque partie : rejouer ne permet pas de retenir les réponses.
+  const rounds = useMemo(() => makeRounds(rng(Math.floor(Math.random() * 2 ** 31))), [])
   const [started, setStarted] = useState(false)
   const [k, setK] = useState(0)
   const [found, setFound] = useState<Set<string>>(new Set())

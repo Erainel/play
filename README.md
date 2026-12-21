@@ -30,15 +30,15 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | id | Jeu | Score | Gagné si |
 |---|---|---|---|
 | `reflexe` | Réflexe éclair | chrono moyen | moyenne ≤ 550 ms |
-| `calcul` | Calcul mental | chrono + 3 s par erreur | ≤ 45 s |
+| `calcul` | Calcul mental (série tirée à chaque partie) | chrono + 3 s par erreur | ≤ 45 s |
 | `attrape` | Attrape-perso (personnage requis) | points | ≥ 140 pts |
 | `penalty` | Tir au but (personnage requis) | buts sur 5 tirs | ≥ 3 buts |
-| `mots` | Code Name : un indice, 3 ou 4 tuiles liées parmi 20, arrêt à la première erreur | tuiles trouvées (10 manches max) | ≥ 12 tuiles |
+| `mots` | Code Name : un indice, 3 ou 4 tuiles liées parmi 20, arrêt à la première erreur ; grilles tirées à chaque partie | tuiles trouvées (10 manches max) | ≥ 12 tuiles |
 | `boules` | Bataille de boules de neige contre un autre personnage (personnage requis) | points : 1000 + 100 par vie + bonus de rapidité si victoire, sinon 100 par boule placée | ensevelir l'adversaire |
 | `drive` | Le Drive du Père Noël : 5 coups de sucre d'orge, parcours tiré du jour (personnage requis) | mètres au total | ≥ 2 000 m |
 | `toits` | La Tournée des toits : plateforme d'immeuble en immeuble jusqu'au traîneau (personnage requis) | points (cadeaux, bonshommes, temps et vies restants) | atteindre le traîneau avec au moins 36 cadeaux sur 43 |
 | `flechettes` | Fléchettes : on lance d'un glissement du doigt, 3 volées de 3 | points | ≥ 150 points |
-| `indices` | Mot de passe : un partenaire (personnage) fait deviner 5 mots, jusqu'à 3 mots-indices chacun ; banque de 1000 mots dans `src/games/indices/banque.txt` (`node scripts/indices.mjs` la vérifie et régénère `data.json`) | 3, 2 ou 1 point par mot selon l'indice | ≥ 3 mots trouvés |
+| `indices` | Mot de passe : un partenaire (personnage) fait deviner 5 mots, jusqu'à 3 mots-indices chacun ; banque de 1000 mots dans `src/games/indices/banque.txt` (`node scripts/indices.mjs` la vérifie et régénère `data.json`) ; mots tirés à chaque partie | 3, 2 ou 1 point par mot selon l'indice | ≥ 3 mots trouvés |
 | `kart` | Kart des neiges : course 3D de 2 tours contre 5 rivaux (têtes des personnages débloqués), objets à ramasser dans les cadeaux (boule de neige, boule téléguidée, comète bleue, clémentine, traîneau-fusée, chocolat chaud) | Temps de course (le plus court gagne) | Finir dans les 3 premiers |
 | `memory` | Memory : 20 cartes, 10 paires de têtes des personnages débloqués (complétées par des figures de Noël) ; jeu mélangé à chaque partie | Nombre de cartes retournées (le plus petit gagne, minimum 20) | ≤ 46 retournements |
 

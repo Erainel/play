@@ -18,13 +18,13 @@ function Face({ character, label, size }: { character: Character | null; label: 
   return <span className="avatar indices__anon" style={{ width: size, height: size, fontSize: size * 0.3 }}>{label}</span>
 }
 
-export default function Indices({ seed, character, characters, onFinish }: GameProps) {
-  // Mots du jour : les mêmes pour tout le monde.
+export default function Indices({ character, characters, onFinish }: GameProps) {
+  // Nouveaux mots à chaque partie : rejouer ne permet pas de retenir les réponses.
   const words = useMemo(() => {
-    const r = rng(seed ^ 0x1d1c), list = bank as Entry[], picked = new Set<number>()
+    const r = rng(Math.floor(Math.random() * 2 ** 31)), list = bank as Entry[], picked = new Set<number>()
     while (picked.size < INDICES_WORDS) picked.add(Math.floor(r() * list.length))
     return [...picked].map((i) => list[i])
-  }, [seed])
+  }, [])
   const others = useMemo(() => characters.filter((c) => c.id !== character?.id), [characters, character])
 
   const [partner, setPartner] = useState<Character | null>(others[0] ?? null)
