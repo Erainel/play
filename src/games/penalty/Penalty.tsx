@@ -34,7 +34,7 @@ function Face({ character, size, label }: { character: Character | null; size: n
 interface Shot { outcome: Outcome; ballX: number; ballY: number; keeperX: number }
 
 export default function Penalty({ seed, character, characters, onFinish }: GameProps) {
-  // Même gardien, mêmes vitesses de curseur et mêmes tirages pour tout le monde ce jour-là.
+  // Même gardien et mêmes vitesses de curseur pour tout le monde ce jour-là.
   const setup = useMemo(() => {
     const r = rng(seed ^ 0x9e1)
     const others = characters.filter((c) => c.id !== character?.id)
@@ -43,11 +43,12 @@ export default function Penalty({ seed, character, characters, onFinish }: GameP
       powerPeriod: 1300 - i * 90 + r() * 200,
       aimPeriod: 1100 - i * 80 + r() * 200,
       phase: r(),
-      roll: r(),
       keeperGuess: r(),
     }))
     return { keeper, shots }
   }, [seed, characters, character])
+  // Part de chance tirée à nouveau à chaque partie : un tir n'est jamais perdu d'avance.
+  const rolls = useMemo(() => Array.from({ length: PENALTY_SHOTS }, () => Math.random()), [])
 
   const [phase, setPhase] = useState<Phase>('intro')
   const [i, setI] = useState(0)
@@ -92,7 +93,7 @@ export default function Penalty({ seed, character, characters, onFinish }: GameP
 
   function shoot(p: number, a: number) {
     const cfg = setup.shots[i]
-    const goal = cfg.roll < goalChance(p, a)
+    const goal = rolls[i] < goalChance(p, a)
     const side = a < 0.5 ? -1 : 1 // gauche / droite selon la précision
     let outcome: Outcome = 'but'
     if (!goal) outcome = quality(a) < 0.2 ? 'cote' : p > 0.85 ? 'dessus' : 'arret'
