@@ -15,7 +15,7 @@ const FONT = '"Plus Jakarta Sans", system-ui, sans-serif'
 const TAUNTS = ['Raté !', 'Même pas mal !', 'Tu vises la lune ?', 'Trop lent !', 'Cible introuvable !', 'Essaie encore !', 'Tu dors ?', 'Échauffement terminé ?']
 const OUCH = ['Aïe !', 'Bien vu…', 'Celle-là compte', 'Ça pique !', 'Pas dans le cou !', 'Revanche !']
 /** Part des boules que l'adversaire tente d'esquiver. */
-const DODGE = 0.7
+const DODGE = 0.6
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
 interface Ball { mine: boolean; x: number; y: number; sy: number; vx: number; vy: number; dist: number; life: number; dead?: boolean }
@@ -119,11 +119,11 @@ export default function Boules({ seed, character, characters, onFinish }: GamePr
     op.x = clamp(op.x + clamp(op.tx - op.x, -osp * 1.15 * dt, osp * 1.15 * dt), X[0], X[1])
     op.y = clamp(op.y + clamp(op.ty - op.y, -osp * dt, osp * dt), OP_Y[0], OP_Y[1])
     if (op.cd <= 0) {
-      const speed = 590 + 70 * rage, tt = Math.abs(me.y - op.y) / speed
-      const err = (Math.random() - 0.5) * 60
+      const speed = 560 + 60 * rage, tt = Math.abs(me.y - op.y) / speed
+      const err = (Math.random() - 0.5) * 90
       throwBall(false, op.x, op.y, me.x + me.vx * tt * 0.9 + err, me.y + me.vy * tt * 0.9, speed)
       if (op.burst > 0) { op.burst--; op.cd = 0.16 }
-      else { op.cd = (0.9 + Math.random() * 0.45) / rage; if (op.hp <= 1 && Math.random() < 0.3) op.burst = 1 }
+      else { op.cd = (1.05 + Math.random() * 0.45) / rage; if (op.hp <= 1 && Math.random() < 0.3) op.burst = 1 }
       if (Math.random() < 0.12) say(pick(TAUNTS))
     }
 
