@@ -9,4 +9,5 @@ export const DEMO_CHARACTERS: Character[] = [
   { id: 4, name: 'Audrey', photoUrl: characterPhoto('app:audrey.webp'), unlockAfterDays: 3 },
   { id: 5, name: 'Rom', photoUrl: characterPhoto('app:rom.webp'), unlockAfterDays: 5 },
   { id: 6, name: 'Thérèse', photoUrl: characterPhoto('app:therese.webp'), unlockAfterDays: 7 },
+  { id: 7, name: 'Fred', photoUrl: characterPhoto('app:fred.webp'), unlockAfterDays: 10 },
 ]
