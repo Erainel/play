@@ -45,6 +45,8 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `empilage` | Empilage de cadeaux : lâcher le paquet qui va et vient, ce qui dépasse tombe ; 3 poses parfaites d'affilée élargissent la pile | paquets empilés | ≥ 10 paquets |
 | `photo` | Photo de groupe : 5 personnages bougent sans arrêt, déclencher quand le plus regardent l'objectif ; 5 photos de 6 s, poses tirées à chaque partie | visages réussis sur 25 | ≥ 16 |
 
+Le compte `romain` est administrateur (`profiles.is_admin`, fixé uniquement par migration) : son profil donne accès à l'entraînement sur tous les mini-jeux, avec tous les personnages (`#/essai/<id>`), sans enregistrer les scores.
+
 Sans jeu fixé pour le jour, les jeux tournent dans l’ordre de `GAMES` (`src/games/registry.ts`) : chacun revient tous les N jours (N = nombre de jeux). Seul le jeu du jour
 est jouable (pas de mode entraînement).
 
@@ -66,7 +68,7 @@ Côté projet Supabase :
   utilisent un pseudo, l'e-mail est une adresse interne qui ne reçoit rien).
 - Les photos des personnages vont dans le bucket public `characters` ; une ligne par
   personnage dans la table `characters` (`name`, `photo_path`, `unlock_after_days`).
-  Personnages : Pierrot et Rosy (d'office), Isa (2 jours), Audrey (3), Rom (5), Thérèse (7), Fred (10), Arlo (13). Les photos sont dans `public/characters` (chemin `app:<fichier>` dans `photo_path`), pour les huit personnages.
+  Personnages : Pierrot et Rosy (d'office), Isa (2 jours), Audrey (3), Rom (5), Thérèse (7), Fred (10), Arlo (13), Cathy (16). Les photos sont dans `public/characters` (chemin `app:<fichier>` dans `photo_path`), pour les neuf personnages.
 - Le jeu de chaque jour se fixe dans `daily_games` ; sans ligne, l'app fait tourner les jeux.
 
 ## Ajouter un mini-jeu

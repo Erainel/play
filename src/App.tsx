@@ -24,9 +24,10 @@ function Shell() {
         <Route path="/personnages" element={<Characters />} />
         <Route path="/profil" element={<Profile />} />
         <Route path="/jouer" element={<Play />} />
+        <Route path="/essai/:gameId" element={<Play key={pathname} />} />
         <Route path="*" element={<Home />} />
       </Routes>
-      {pathname !== '/jouer' && <BottomNav />}
+      {pathname !== '/jouer' && !pathname.startsWith('/essai/') && <BottomNav />}
     </>
   )
 }
