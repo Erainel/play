@@ -14,7 +14,7 @@ export function makeTimeline(rand: () => number, length = PHOTO_TIME + 1): Segme
   const out: Segment[] = []
   let t = 0, ok = rand() < 0.5
   while (t < length) {
-    t += ok ? 0.8 + rand() * 1.0 : 0.5 + rand() * 0.8
+    t += ok ? 0.6 + rand() * 0.8 : 0.6 + rand() * 0.9
     out.push({ until: t, pose: ok ? 'ok' : AWAY[Math.floor(rand() * AWAY.length)] })
     ok = !ok
   }

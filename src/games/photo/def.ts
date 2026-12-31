@@ -2,8 +2,8 @@ import type { GameDef } from '../types'
 import Photo from './Photo'
 import { PEOPLE, PHOTOS, PHOTO_TIME } from './logic'
 
-/** Seuil de réussite : d'après la simulation, rarement atteint en appuyant au hasard, souvent en guettant le bon moment. */
-export const PHOTO_WIN = 18
+/** Seuil de réussite : d'après la simulation, atteint moins d’une fois sur dix en appuyant au hasard, une fois sur deux en guettant le bon moment. */
+export const PHOTO_WIN = 16
 
 export const photo: GameDef = {
   id: 'photo',
