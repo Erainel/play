@@ -4,7 +4,7 @@ import type { GameProps } from '../types'
 import { clamp, faceSprite, panel, useLoop } from '../canvas'
 import { igloo, layer, reindeer, star } from '../decor'
 import { rng } from '../../lib/random'
-import { BALL_X, DROP_Y, STRIKE_Y, TOLERANCE, dropY, launch, makeField, step, type Ball, type Bonus, type BonusKind } from './physics'
+import { BALL_X, DROP_Y, STRIKE_Y, TOLERANCE, dropY, hitQuality, launch, makeField, step, type Ball, type Bonus, type BonusKind } from './physics'
 import { HOMERUN_SHOTS, HOMERUN_WIN } from './def'
 import '../common.css'
 
@@ -40,6 +40,7 @@ export default function Homerun({ seed, character, characters, onFinish }: GameP
     mode: 'intro' as Mode, shot: 1, shots: [] as number[], t: 0, camX: -BX, zoom: 1,
     waitUntil: 0, dropAt: 0, swingAt: -1, used: new Set<number>(),
     ball: null as Ball | null, py: DROP_Y, msg: null as null | { t: string; k: number },
+    shake: 0, trail: [] as { x: number; y: number }[], sparks: [] as { x: number; y: number; vx: number; vy: number; life: number; c: string }[],
     flakes: Array.from({ length: 60 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + 0.8, s: Math.random() * 25 + 15 })),
   })
   const [mode, setModeState] = useState<Mode>('intro')
@@ -51,6 +52,18 @@ export default function Homerun({ seed, character, characters, onFinish }: GameP
     // Délai variable avant la chute : pas de rythme à mémoriser.
     s.waitUntil = performance.now() + 700 + Math.random() * 900
     setMode('wait')
+  }
+
+  /** Étincelles (en mètres, dans le repère du terrain). */
+  const burst = (x: number, y: number, n: number, force: number) => {
+    const cols = ['#FFD166', '#04F06A', '#F49AC1', '#FFFFFF']
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (6 + Math.random() * 14) * force
+      st.current.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.4, c: cols[i % cols.length] })
+    }
+  }
+  const puff = (x: number, k: number) => {
+    for (let i = 0; i < 10 * k + 4; i++) st.current.sparks.push({ x, y: 0.2, vx: (Math.random() - 0.3) * 12, vy: 3 + Math.random() * 8 * k, life: 0.4 + Math.random() * 0.3, c: '#FFFFFF' })
   }
 
   /** Coup de batte, horodaté à l'instant exact de l'appui. */
@@ -65,7 +78,12 @@ export default function Homerun({ seed, character, characters, onFinish }: GameP
     const b = launch(err)
     if (!b) { s.msg = { t: pick(MSG.miss), k: 1.4 }; return }
     s.ball = b
-    s.msg = { t: pick(Math.abs(err) < TOLERANCE * 0.12 ? MSG.perfect : err > TOLERANCE * 0.45 ? MSG.early : err < -TOLERANCE * 0.45 ? MSG.late : ['Bien frappé !']), k: 1.3 }
+    const kmh = Math.round(Math.hypot(b.vx, b.vy) * 3.6)
+    const word = Math.abs(err) < TOLERANCE * 0.12 ? pick(MSG.perfect) : err > TOLERANCE * 0.45 ? pick(MSG.early) : err < -TOLERANCE * 0.45 ? pick(MSG.late) : 'Bien frappé !'
+    s.msg = { t: `${word} ${kmh} km/h`, k: 1.4 }
+    s.trail = []
+    burst(b.x, b.y, 26, 1.6)
+    s.shake = 0.12 + 0.3 * (hitQuality(err) ?? 0)
     setMode('fly')
   }
 
@@ -106,19 +124,32 @@ export default function Homerun({ seed, character, characters, onFinish }: GameP
       }
     }
     if (s.mode === 'fly' && s.ball) {
-      const steps = 6, h = (dt * 1.25) / steps
+      const steps = 8, h = (dt * 1.6) / steps
       for (let i = 0; i < steps && s.mode === 'fly'; i++) {
+        const vy0 = s.ball.vy
         const r = step(s.ball, field, s.used, h)
-        if (r.hit) s.msg = { t: pick(MSG[r.hit]), k: 1.5 }
+        if (r.hit) {
+          s.msg = { t: pick(MSG[r.hit]), k: 1.5 }
+          if (r.hit !== 'ice') { burst(s.ball.x, s.ball.y, 18, 1.2); s.shake = Math.max(s.shake, r.hit === 'cloud' || r.hit === 'drift' ? 0.15 : 0.25) }
+        }
+        // Gerbe de neige à chaque rebond.
+        if (vy0 < -3 && s.ball.vy > 0 && s.ball.y <= 0.01) puff(s.ball.x, Math.min(1, -vy0 / 20))
         if (r.stopped) setMode('landed')
       }
     }
     if (s.msg && (s.msg.k -= dt) <= 0) s.msg = null
     const bx = s.ball ? s.ball.x : 0, by = s.ball ? s.ball.y : 0
-    const tx = Math.max(0, bx - BALL_X) * S - BX
-    s.camX += (tx - s.camX) * Math.min(1, dt * (s.mode === 'fly' ? 8 : 4))
-    const tz = clamp((GY - 180) / (by * S + 200), 0.4, 1)
-    s.zoom += (tz - s.zoom) * Math.min(1, dt * 4)
+    // Caméra : suit la balle en anticipant sa course, et recule quand elle monte ou file vite.
+    const vx = s.ball && s.mode === 'fly' ? s.ball.vx : 0
+    const tx = Math.max(0, bx - BALL_X) * S - BX + clamp(vx * 4, 0, 220)
+    s.camX += (tx - s.camX) * Math.min(1, dt * (s.mode === 'fly' ? 10 : 4))
+    const tz = clamp((GY - 180) / (by * S + 200), 0.3, 1) * (1 - clamp(vx / 200, 0, 0.15))
+    s.zoom += (tz - s.zoom) * Math.min(1, dt * 5)
+    if (s.ball && s.mode === 'fly') { s.trail.push({ x: s.ball.x, y: s.ball.y }); if (s.trail.length > 18) s.trail.shift() }
+    else if (s.trail.length) s.trail.shift()
+    for (const p of s.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 18 * dt; p.life -= dt }
+    s.sparks = s.sparks.filter((p) => p.life > 0)
+    s.shake = Math.max(0, s.shake - dt)
   }
 
   function draw() {
@@ -164,13 +195,15 @@ export default function Homerun({ seed, character, characters, onFinish }: GameP
     // Terrain, avec zoom arrière quand la balle monte.
     ctx.save()
     const z = s.zoom
-    ctx.translate(BX * (1 - z), GY * (1 - z)); ctx.scale(z, z)
+    const sh = s.shake * 40
+    ctx.translate(BX * (1 - z) + (Math.random() - 0.5) * sh, GY * (1 - z) + (Math.random() - 0.5) * sh); ctx.scale(z, z)
     const sg = ctx.createLinearGradient(0, GY, 0, H)
     sg.addColorStop(0, '#FFFFFF'); sg.addColorStop(1, '#E9E4FB')
     ctx.fillStyle = sg; ctx.fillRect(-W, GY, W * 6, H * 3)
-    ctx.font = `700 30px ${FONT}`; ctx.textAlign = 'center'
-    const from = Math.floor(s.camX / S / 25) * 25 - 50, to = from + W / z / S + 100
-    for (let m = Math.max(25, from); m < to; m += 25) { const x = WX(m); ctx.fillStyle = '#C9BBF5'; ctx.fillRect(x - 2, GY, 4, 22); ctx.fillStyle = '#250F6B'; ctx.fillText(`${m} m`, x, GY + 58) }
+    ctx.font = `700 ${Math.round(30 / z)}px ${FONT}`; ctx.textAlign = 'center'
+    const stepM = z < 0.6 ? 50 : 25
+    const from = Math.floor(s.camX / S / stepM) * stepM - 2 * stepM, to = from + W / z / S + 4 * stepM
+    for (let m = Math.max(stepM, from); m < to; m += stepM) { const x = WX(m); ctx.fillStyle = '#C9BBF5'; ctx.fillRect(x - 2 / z, GY, 4 / z, 22 / z); ctx.fillStyle = '#250F6B'; ctx.fillText(`${m} m`, x, GY + 58 / z) }
     ctx.textAlign = 'left'
     field.forEach((f, i) => { const x = WX(f.x); if (x > -300 && x < W / z + 300) drawBonus(ctx, f, x, WY(f.y), s.used.has(i), s.t) })
     // Zone de frappe pendant le lancer.
@@ -187,7 +220,24 @@ export default function Homerun({ seed, character, characters, onFinish }: GameP
     if (s.mode === 'wait' || s.mode === 'pitch' || s.mode === 'whiff' || (s.mode === 'landed' && !s.ball)) {
       const wob = s.mode === 'wait' ? Math.sin(s.t * 8) * 4 : 0
       drawBall(ctx, WX(BALL_X) + wob, WY(s.py), faces.ball, s.t * 0.6, 1)
-    } else if (s.ball) drawBall(ctx, WX(s.ball.x), WY(s.ball.y), faces.ball, s.ball.spin, z)
+    } else if (s.ball) {
+      // Traînée lumineuse et lignes de vitesse derrière la balle.
+      s.trail.forEach((p, i) => {
+        const a = (i + 1) / s.trail.length
+        ctx.fillStyle = `rgba(255,209,102,${a * 0.5})`
+        ctx.beginPath(); ctx.arc(WX(p.x), WY(p.y), 8 + a * 18, 0, 7); ctx.fill()
+      })
+      if (s.mode === 'fly' && s.ball.vx > 25) {
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 4; ctx.lineCap = 'round'
+        for (let k = 0; k < 4; k++) {
+          const yy = WY(s.ball.y) + (k - 1.5) * 16, len = 40 + s.ball.vx * 1.6
+          ctx.beginPath(); ctx.moveTo(WX(s.ball.x) - 44 - ((s.t * 900 + k * 37) % 30), yy); ctx.lineTo(WX(s.ball.x) - 44 - len, yy); ctx.stroke()
+        }
+      }
+      drawBall(ctx, WX(s.ball.x), WY(s.ball.y), faces.ball, s.ball.spin, z)
+    }
+    for (const p of s.sparks) { ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(WX(p.x), WY(p.y), 7, 0, 7); ctx.fill() }
+    ctx.globalAlpha = 1
     ctx.restore()
 
     ctx.globalAlpha = 0.75; ctx.fillStyle = '#fff'

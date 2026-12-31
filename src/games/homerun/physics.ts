@@ -8,8 +8,8 @@ export const BALL_X = 5
 export const TOLERANCE = 2
 /** Chute de la balle : hauteur de départ, vitesse initiale, accélération. */
 export const DROP_Y = 22
-const DROP_V0 = 1
-const DROP_G = 9
+const DROP_V0 = 0.5
+const DROP_G = 6
 
 const G = 9.8
 const ROLL = 3.2
@@ -43,7 +43,7 @@ export function launch(err: number): Ball | null {
   if (q === null) return null
   const k = Math.max(-1, Math.min(1, err / TOLERANCE))
   const angle = ((36 + k * 32) * Math.PI) / 180
-  const speed = 15 + 27 * Math.pow(q, 1.3)
+  const speed = 22 + 36 * Math.pow(q, 1.3)
   return { x: BALL_X, y: STRIKE_Y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, spin: 0, rolling: false }
 }
 
@@ -52,7 +52,7 @@ export function makeField(seed: number): Bonus[] {
   const r = rng(seed ^ 0x5eba11)
   const out: Bonus[] = []
   let x = 35 + r() * 15
-  while (x < 900) {
+  while (x < 2500) {
     const p = r()
     if (p < 0.3) out.push({ kind: 'gift', x, y: 6 + r() * 20, w: 2.4 })
     else if (p < 0.42) out.push({ kind: 'star', x, y: 10 + r() * 22, w: 2.4 })

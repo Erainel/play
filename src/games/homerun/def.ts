@@ -2,8 +2,8 @@ import type { GameDef } from '../types'
 import Homerun from './Homerun'
 
 export const HOMERUN_SHOTS = 3
-/** Seuil de réussite : d'après la simulation, atteint une fois sur deux avec une frappe à ±50 ms près. */
-export const HOMERUN_WIN = 600
+/** Seuil de réussite : d'après la simulation, atteint une fois sur deux avec une frappe à ±55 ms près. */
+export const HOMERUN_WIN = 1200
 
 export const homerun: GameDef = {
   id: 'homerun',
