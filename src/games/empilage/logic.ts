@@ -1,14 +1,14 @@
 // Empilage de cadeaux : logique pure (positions, découpe), partagée par le jeu et la simulation.
 
 export const STACK_W = 720
-export const BASE_W = 300
+export const BASE_W = 260
 export const BOX_H = 46
 /** Écart (px) en dessous duquel la pose est parfaite : la boîte s'aligne et garde sa largeur. */
-export const PERFECT = 7
+export const PERFECT = 5
 
 /** Vitesse de la boîte (px/s) au n-ième étage (0 = premier). */
 export function speedFor(n: number) {
-  return Math.min(640, 300 + n * 16)
+  return Math.min(800, 400 + n * 24)
 }
 
 /** Centre de la boîte mobile t secondes après son apparition : aller-retour sur toute la largeur. */

@@ -1,8 +1,8 @@
 import type { GameDef } from '../types'
 import Empilage from './Empilage'
 
-/** Seuil de réussite : d'après la simulation, atteint une fois sur deux avec un lâcher à ±60 ms près. */
-export const EMPILAGE_WIN = 15
+/** Seuil de réussite : d'après la simulation, atteint une fois sur deux avec un lâcher à ±60 ms près . */
+export const EMPILAGE_WIN = 10
 
 export const empilage: GameDef = {
   id: 'empilage',

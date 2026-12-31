@@ -51,7 +51,7 @@ export default function Empilage({ characters, onFinish }: GameProps) {
     }
     s.combo = p.perfect ? s.combo + 1 : 0
     let nw = p.w
-    if (s.combo >= 3) nw = Math.min(BASE_W, nw + 12)
+    if (s.combo >= 3) nw = Math.min(BASE_W, nw + 8)
     if (p.cut) s.pieces.push({ x: p.cut.x, y, w: p.cut.w, c, vy: 0, vx: (p.cut.x > p.x ? 1 : -1) * 40, a: 0, va: p.cut.x > p.x ? 1.6 : -1.6 })
     s.stack.push({ x: p.x, w: nw, c, face: faces.length ? n % faces.length : -1 })
     s.flash = p.perfect ? { t: s.combo >= 3 ? `Parfait ×${s.combo} : ça s'élargit !` : 'Parfait !', k: 0.9 } : null
