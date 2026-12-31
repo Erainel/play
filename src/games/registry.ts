@@ -12,9 +12,12 @@ import { flechettes } from './flechettes/def'
 import { indices } from './indices/def'
 import { kart } from './kart/def'
 import { memory } from './memory/def'
+import { homerun } from './homerun/def'
+import { empilage } from './empilage/def'
+import { photo } from './photo/def'
 
 /** Tous les mini-jeux disponibles. Ajouter un jeu = l'ajouter ici (et dans la table games). */
-export const GAMES: GameDef[] = [reflexe, calcul, attrape, penalty, mots, boules, drive, toits, flechettes, indices, kart, memory]
+export const GAMES: GameDef[] = [reflexe, calcul, attrape, penalty, mots, boules, drive, toits, flechettes, indices, kart, memory, homerun, empilage, photo]
 
 export function getGame(id: string): GameDef | undefined {
   return GAMES.find((g) => g.id === id)

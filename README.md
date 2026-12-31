@@ -41,6 +41,9 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `indices` | Mot de passe : un partenaire (personnage) fait deviner 5 mots, jusqu'à 3 mots-indices chacun ; banque de 1000 mots dans `src/games/indices/banque.txt` (`node scripts/indices.mjs` la vérifie et régénère `data.json`) ; mots tirés à chaque partie | 3, 2 ou 1 point par mot selon l'indice | ≥ 3 mots trouvés |
 | `kart` | Kart des neiges : course 3D de 2 tours contre 5 rivaux (têtes des personnages débloqués), objets à ramasser dans les cadeaux (boule de neige, boule téléguidée, comète bleue, clémentine, traîneau-fusée, chocolat chaud) | Temps de course (le plus court gagne) | Finir dans les 3 premiers |
 | `memory` | Memory : 20 cartes, 10 paires de têtes des personnages débloqués (complétées par des figures de Noël) ; jeu mélangé à chaque partie | Nombre de cartes retournées (le plus petit gagne, minimum 20) | ≤ 46 retournements |
+| `homerun` | Home run de Noël : la balle (tête d'un autre personnage) tombe, on frappe dans la zone verte ; bonus du jour en vol (cadeau, étoile filante, nuage de neige) et au sol (bonhomme de neige, verglas, congère) ; 3 coups (personnage requis) | mètres cumulés | ≥ 600 m |
+| `empilage` | Empilage de cadeaux : lâcher le paquet qui va et vient, ce qui dépasse tombe ; 3 poses parfaites d'affilée élargissent la pile | paquets empilés | ≥ 15 paquets |
+| `photo` | Photo de groupe : 5 personnages bougent sans arrêt, déclencher quand le plus regardent l'objectif ; 5 photos de 6 s, poses tirées à chaque partie | visages réussis sur 25 | ≥ 18 |
 
 Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Seul le jeu du jour
 est jouable (pas de mode entraînement).

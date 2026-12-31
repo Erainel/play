@@ -4,6 +4,7 @@ import type { GameProps } from '../types'
 import { clamp, faceSprite, panel, useLoop } from '../canvas'
 import { angleAt, launch, makeCourse, nextStart, powerAt, step, type Ball, type Obstacle } from './physics'
 import { DRIVE_SHOTS, DRIVE_WIN } from './def'
+import { igloo, layer, reindeer, star } from '../decor'
 import '../common.css'
 
 const W = 900, H = 900, GY = 740, S = 20
@@ -111,7 +112,7 @@ export default function Drive({ seed, character, onFinish }: GameProps) {
       ctx.fillStyle = a; ctx.fill()
     }
     // Montagnes et décor en parallaxe.
-    layer(s.camX, 0.08, 230, (x, i) => {
+    layer(W, s.camX, 0.08, 230, (x, i) => {
       const y = GY - 60, h = 170 + ((i * 53) % 100)
       ctx.fillStyle = '#896BE9'; ctx.globalAlpha = 0.55
       ctx.beginPath(); ctx.moveTo(x - 170, y); ctx.lineTo(x, y - h); ctx.lineTo(x + 170, y); ctx.fill()
@@ -122,7 +123,7 @@ export default function Drive({ seed, character, onFinish }: GameProps) {
     ctx.fillStyle = '#E9E4FB'; ctx.beginPath(); ctx.moveTo(0, GY - 40)
     for (let x = 0; x <= W; x += 60) ctx.lineTo(x, GY - 40 + Math.sin((x + s.camX * 0.25) / 140) * 10)
     ctx.lineTo(W, GY); ctx.lineTo(0, GY); ctx.fill()
-    layer(s.camX, 0.25, 340, (x, i) => {
+    layer(W, s.camX, 0.25, 340, (x, i) => {
       const y = GY - 36
       if (i % 3 === 0) igloo(ctx, x, y)
       else if (i % 3 === 1) { reindeer(ctx, x - 30, y, 1, '#250F6B'); reindeer(ctx, x + 40, y + 2, 0.8, '#331595') }
@@ -225,39 +226,6 @@ export default function Drive({ seed, character, onFinish }: GameProps) {
       </div>
     </div>
   )
-}
-
-function layer(camX: number, par: number, spacing: number, fn: (x: number, i: number) => void) {
-  const off = -(camX * par) % spacing
-  for (let x = off - spacing; x < W + spacing; x += spacing) fn(x, Math.floor((x - off + camX * par) / spacing))
-}
-
-function reindeer(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, c: string) {
-  ctx.save(); ctx.translate(x, y); ctx.scale(s, s)
-  ctx.fillStyle = c; ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.lineCap = 'round'
-  ctx.beginPath(); ctx.ellipse(0, -22, 22, 10, 0, 0, 7); ctx.fill()
-  for (const lx of [-15, -8, 9, 16]) { ctx.beginPath(); ctx.moveTo(lx, -16); ctx.lineTo(lx, 0); ctx.stroke() }
-  ctx.beginPath(); ctx.moveTo(16, -26); ctx.lineTo(24, -42); ctx.lineWidth = 7; ctx.stroke(); ctx.lineWidth = 3
-  ctx.beginPath(); ctx.ellipse(29, -44, 8, 5, 0.3, 0, 7); ctx.fill()
-  ctx.beginPath(); ctx.moveTo(24, -48); ctx.lineTo(18, -62); ctx.moveTo(21, -55); ctx.lineTo(13, -58); ctx.moveTo(26, -48); ctx.lineTo(30, -63); ctx.moveTo(28, -56); ctx.lineTo(36, -60); ctx.stroke()
-  ctx.restore()
-}
-
-function igloo(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.save(); ctx.translate(x, y)
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 48, Math.PI, 0); ctx.fill()
-  ctx.strokeStyle = '#C9BBF5'; ctx.lineWidth = 2; ctx.beginPath()
-  for (const yy of [-16, -32]) { const r = Math.sqrt(48 * 48 - yy * yy); ctx.moveTo(-r, yy); ctx.lineTo(r, yy) }
-  ctx.stroke()
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(30, -18); ctx.arc(46, -18, 16, Math.PI, 0); ctx.lineTo(62, 0); ctx.fill()
-  ctx.fillStyle = '#250F6B'; ctx.beginPath(); ctx.moveTo(36, 0); ctx.lineTo(36, -14); ctx.arc(46, -14, 10, Math.PI, 0); ctx.lineTo(56, 0); ctx.fill()
-  ctx.restore()
-}
-
-function star(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-  ctx.beginPath()
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) }
-  ctx.fill()
 }
 
 function drawObstacle(ctx: CanvasRenderingContext2D, o: Obstacle, x: number) {
