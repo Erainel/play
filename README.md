@@ -45,7 +45,7 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `empilage` | Empilage de cadeaux : lâcher le paquet qui va et vient, ce qui dépasse tombe ; 3 poses parfaites d'affilée élargissent la pile | paquets empilés | ≥ 10 paquets |
 | `photo` | Photo de groupe : 5 personnages bougent sans arrêt, déclencher quand le plus regardent l'objectif ; 5 photos de 6 s, poses tirées à chaque partie | visages réussis sur 25 | ≥ 16 |
 
-Sans jeu fixé pour le jour, les jeux tournent : chacun revient tous les N jours (N = nombre de jeux). Seul le jeu du jour
+Sans jeu fixé pour le jour, les jeux tournent dans l’ordre de `GAMES` (`src/games/registry.ts`) : chacun revient tous les N jours (N = nombre de jeux). Seul le jeu du jour
 est jouable (pas de mode entraînement).
 
 Installation : à la première ouverture, un bandeau propose d'installer l'app (`src/components/Install.tsx`).

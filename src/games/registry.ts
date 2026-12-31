@@ -16,8 +16,17 @@ import { homerun } from './homerun/def'
 import { empilage } from './empilage/def'
 import { photo } from './photo/def'
 
-/** Tous les mini-jeux disponibles. Ajouter un jeu = l'ajouter ici (et dans la table games). */
-export const GAMES: GameDef[] = [reflexe, calcul, attrape, penalty, mots, boules, drive, toits, flechettes, indices, kart, memory, homerun, empilage, photo]
+/**
+ * Tous les mini-jeux disponibles, dans l'ordre de rotation des jours. Ajouter un jeu = l'ajouter ici
+ * (et dans la table games). Les jours déjà joués sont fixés en base (daily_games) : changer cet ordre
+ * ne modifie que les jours à venir. Le 1er janvier 2027 correspond à l'indice 0 (Réflexe).
+ */
+export const GAMES: GameDef[] = [
+  reflexe, calcul, attrape, homerun,
+  penalty, mots, boules, empilage,
+  drive, toits, flechettes, photo,
+  indices, kart, memory,
+]
 
 export function getGame(id: string): GameDef | undefined {
   return GAMES.find((g) => g.id === id)
