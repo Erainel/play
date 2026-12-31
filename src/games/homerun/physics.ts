@@ -6,10 +6,12 @@ export const STRIKE_Y = 4.5
 /** Position de la balle devant le batteur (m) : c'est de là qu'on mesure la distance. */
 export const BALL_X = 5
 export const TOLERANCE = 2
+/** Largeur de la cloche de puissance, en part de la tolérance : plus c'est petit, plus le « pile dans le mille » compte. */
+export const POWER_SIGMA = 0.3
 /** Chute de la balle : hauteur de départ, vitesse initiale, accélération. */
 export const DROP_Y = 22
 const DROP_V0 = 0.5
-const DROP_G = 6
+const DROP_G = 8
 
 const G = 9.8
 const ROLL = 3.2
@@ -17,7 +19,8 @@ const ROLL_ICE = 0.45
 
 export type BonusKind = 'gift' | 'star' | 'cloud' | 'snowman' | 'ice' | 'drift'
 export interface Bonus { kind: BonusKind; x: number; y: number; w: number }
-export interface Ball { x: number; y: number; vx: number; vy: number; spin: number; rolling: boolean }
+/** pow : puissance de la frappe (0 à 1) ; les bonus en dépendent, pour qu'une frappe parfaite reste la meilleure. */
+export interface Ball { x: number; y: number; vx: number; vy: number; spin: number; rolling: boolean; pow: number }
 
 /** Hauteur de la balle qui tombe, t secondes après le début de sa chute. */
 export function dropY(t: number) {
@@ -43,8 +46,10 @@ export function launch(err: number): Ball | null {
   if (q === null) return null
   const k = Math.max(-1, Math.min(1, err / TOLERANCE))
   const angle = ((36 + k * 32) * Math.PI) / 180
-  const speed = 22 + 36 * Math.pow(q, 1.3)
-  return { x: BALL_X, y: STRIKE_Y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, spin: 0, rolling: false }
+  // Puissance en cloche (gaussienne) : seule une frappe pile au centre envoie la balle très loin.
+  const power = Math.exp(-0.5 * (err / (TOLERANCE * POWER_SIGMA)) ** 2)
+  const speed = 16 + 44 * power
+  return { x: BALL_X, y: STRIKE_Y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, spin: 0, rolling: false, pow: 0.4 + 0.6 * power }
 }
 
 /** Disposition des bonus du jour : la même pour tous les joueurs et pour les 3 coups. */
@@ -99,8 +104,8 @@ export function step(b: Ball, field: Bonus[], used: Set<number>, dt: number): { 
       used.add(i)
       hit = f.kind
       b.rolling = false
-      if (f.kind === 'gift') { b.vy = Math.max(b.vy, 0) * 0.3 + 14; b.vx *= 1.05 }
-      else if (f.kind === 'star') { b.vx += 14; b.vy = Math.max(b.vy, 2) + 3 }
+      if (f.kind === 'gift') { b.vy = Math.max(b.vy, 0) * 0.3 + 15 * b.pow; b.vx *= 1.05 }
+      else if (f.kind === 'star') { b.vx += 15 * b.pow; b.vy = Math.max(b.vy, 2) + 3 * b.pow }
       else { b.vx *= 0.5; b.vy *= 0.3 }
     } else if (f.kind === 'snowman') {
       if (b.y > 3.2 || Math.abs(b.x - f.x) > f.w || b.vx <= 0) continue
@@ -108,8 +113,8 @@ export function step(b: Ball, field: Bonus[], used: Set<number>, dt: number): { 
       hit = 'snowman'
       b.rolling = false
       b.y = Math.max(b.y, 0.1)
-      b.vy = 15
-      b.vx = Math.max(b.vx, 12)
+      b.vy = 16 * b.pow
+      b.vx = Math.max(b.vx, 13 * b.pow)
     } else if (f.kind === 'drift') {
       if (b.y > 1.6 || Math.abs(b.x - f.x) > f.w) continue
       used.add(i)

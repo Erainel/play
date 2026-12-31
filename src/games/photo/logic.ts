@@ -1,12 +1,12 @@
 // Photo de groupe : qui regarde l'objectif, et quand. Tiré à nouveau à chaque partie.
 
-export const PEOPLE = 5
+export const PEOPLE = 8
 export const PHOTOS = 5
 /** Temps laissé pour chaque photo (s) : à zéro, l'appareil se déclenche tout seul. */
 export const PHOTO_TIME = 6
 
-export type Pose = 'ok' | 'turn' | 'tilt' | 'sneeze' | 'hat'
-const AWAY: Pose[] = ['turn', 'tilt', 'sneeze', 'hat']
+export type Pose = 'ok' | 'turn' | 'sneeze' | 'hat'
+const AWAY: Pose[] = ['turn', 'sneeze', 'hat']
 interface Segment { until: number; pose: Pose }
 
 /** Programme des poses d'une personne pour une photo : alternance « regarde » / « distrait ». */

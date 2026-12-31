@@ -9,20 +9,19 @@ import '../common.css'
 
 const W = 720, H = 900
 const FONT = '"Plus Jakarta Sans", system-ui, sans-serif'
-const COATS = ['#D23C78', '#6D4AFF', '#04C46A', '#4682B4', '#F28C28']
-// Places : rangée du fond (3, debout sur le banc), rangée de devant (2).
-const SPOTS = [
-  { x: 150, y: 330, s: 136 }, { x: 360, y: 312, s: 136 }, { x: 570, y: 330, s: 136 },
-  { x: 250, y: 520, s: 152 }, { x: 470, y: 520, s: 152 },
-]
+const COATS = ['#D23C78', '#6D4AFF', '#04C46A', '#4682B4', '#F28C28', '#896BE9', '#D62839', '#027835']
+const HAIR = ['#5A3A1A', '#C9A35C', '#3B2A20', '#9C9C9C', '#7A4A24', '#D9B46A', '#2B2340', '#A0683A']
+// Places : rangée du fond (4, debout derrière le banc), rangée de devant (4).
+const XS = [100, 273, 447, 620]
+const SPOTS = [...XS.map((x) => ({ x, y: 320, s: 134 })), ...XS.map((x) => ({ x, y: 565, s: 146 }))]
 type Mode = 'intro' | 'aim' | 'review' | 'end'
-interface Look { rot: number; sx: number; dx: number; dy: number; hat: number; sneeze: number; zzz: number }
-const LOOK: Record<Pose, (side: number) => Look> = {
-  ok: () => ({ rot: 0, sx: 1, dx: 0, dy: 0, hat: 0, sneeze: 0, zzz: 0 }),
-  turn: (d) => ({ rot: 0.14 * d, sx: 0.5, dx: 34 * d, dy: 0, hat: 0, sneeze: 0, zzz: 0 }),
-  tilt: (d) => ({ rot: 0.62 * d, sx: 1, dx: 12 * d, dy: 14, hat: 0, sneeze: 0, zzz: 1 }),
-  sneeze: (d) => ({ rot: -0.2 * d, sx: 1, dx: 0, dy: 16, hat: 0, sneeze: 1, zzz: 0 }),
-  hat: () => ({ rot: 0, sx: 1, dx: 0, dy: 0, hat: 1, sneeze: 0, zzz: 0 }),
+/** Apparence d'une personne : back = de dos, sneeze = nuage d'éternuement, hat = bonnet sur le visage (0 à 1). */
+interface Look { back: number; sneeze: number; hat: number }
+const LOOK: Record<Pose, Look> = {
+  ok: { back: 0, sneeze: 0, hat: 0 },
+  turn: { back: 1, sneeze: 0, hat: 0 },
+  sneeze: { back: 0, sneeze: 1, hat: 0 },
+  hat: { back: 0, sneeze: 0, hat: 1 },
 }
 
 export default function Photo({ characters, onFinish }: GameProps) {
@@ -30,13 +29,12 @@ export default function Photo({ characters, onFinish }: GameProps) {
     const pool = characters.length ? [...characters].sort(() => Math.random() - 0.5) : []
     return Array.from({ length: PEOPLE }, (_, i) => faceSprite(pool.length ? pool[i % pool.length] : null))
   }, [characters])
-  const sides = useMemo(() => Array.from({ length: PEOPLE }, () => (Math.random() < 0.5 ? -1 : 1)), [])
   const cv = useRef<HTMLCanvasElement>(null)
   const finishRef = useRef(onFinish)
   finishRef.current = onFinish
   const st = useRef({
     mode: 'intro' as Mode, photo: 1, scores: [] as number[], t: 0, startAt: 0, shotT: 0, flash: 0, reviewUntil: 0,
-    tls: [] as ReturnType<typeof makeTimeline>[], looks: Array.from({ length: PEOPLE }, () => LOOK.ok(1)),
+    tls: [] as ReturnType<typeof makeTimeline>[], looks: Array.from({ length: PEOPLE }, () => ({ ...LOOK.ok })), shotOk: [] as boolean[],
     flakes: Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + 0.8, s: Math.random() * 25 + 15 })),
   })
   const [mode, setModeState] = useState<Mode>('intro')
@@ -56,7 +54,8 @@ export default function Photo({ characters, onFinish }: GameProps) {
     const now = performance.now()
     s.shotT = Math.min(PHOTO_TIME, Math.max(0, (Math.min(at, now) - s.startAt) / 1000))
     s.scores.push(readyCount(s.tls, s.shotT))
-    s.looks = s.tls.map((tl, i) => LOOK[poseAt(tl, s.shotT)](sides[i]))
+    s.looks = s.tls.map((tl) => ({ ...LOOK[poseAt(tl, s.shotT)] }))
+    s.shotOk = s.tls.map((tl) => poseAt(tl, s.shotT) === 'ok')
     s.flash = 1
     s.reviewUntil = now + 1500
     setMode('review')
@@ -79,9 +78,9 @@ export default function Photo({ characters, onFinish }: GameProps) {
     if (s.mode === 'aim') {
       const t = (now - s.startAt) / 1000
       if (t >= PHOTO_TIME) { shoot(s.startAt + PHOTO_TIME * 1000); return }
-      // Les visages glissent vite (≈ 0,1 s) vers leur nouvelle pose.
+      // Changement de pose rapide (≈ 0,1 s) : on voit qui se retourne, éternue ou baisse son bonnet.
       s.tls.forEach((tl, i) => {
-        const target = LOOK[poseAt(tl, t)](sides[i]), cur = s.looks[i], k = Math.min(1, dt * 22)
+        const target = LOOK[poseAt(tl, t)], cur = s.looks[i], k = Math.min(1, dt * 26)
         for (const key of Object.keys(cur) as (keyof Look)[]) cur[key] += (target[key] - cur[key]) * k
       })
     }
@@ -108,9 +107,9 @@ export default function Photo({ characters, onFinish }: GameProps) {
     tree(ctx, 70, 610, s.t + 1)
     garland(ctx, s.t)
     ctx.fillStyle = '#E9E4FB'; ctx.fillRect(0, 640, W, H - 640)
-    ctx.fillStyle = '#8B5A2B'; ctx.fillRect(60, 430, 600, 26); ctx.fillRect(80, 456, 18, 120); ctx.fillRect(622, 456, 18, 120)
+    ctx.fillStyle = '#8B5A2B'; ctx.fillRect(40, 470, 640, 26); ctx.fillRect(60, 496, 18, 120); ctx.fillRect(642, 496, 18, 120)
     const showLooks = s.mode !== 'intro'
-    for (let i = 0; i < PEOPLE; i++) drawPerson(ctx, i, faces[i], showLooks ? s.looks[i] : LOOK.ok(1), s.t)
+    for (let i = 0; i < PEOPLE; i++) drawPerson(ctx, i, faces[i], showLooks ? s.looks[i] : LOOK.ok, s.t)
     ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'
     for (const f of s.flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill() }
     ctx.globalAlpha = 1
@@ -131,18 +130,18 @@ export default function Photo({ characters, onFinish }: GameProps) {
     if (s.mode === 'review') {
       const n = s.scores[s.scores.length - 1]
       for (let i = 0; i < PEOPLE; i++) {
-        const sp = SPOTS[i], ok = s.looks[i].sx > 0.9 && s.looks[i].hat < 0.5 && s.looks[i].sneeze < 0.5 && Math.abs(s.looks[i].rot) < 0.3
-        ctx.fillStyle = ok ? '#04C46A' : '#D62839'; ctx.beginPath(); ctx.arc(sp.x + sp.s * 0.42, sp.y - sp.s * 0.42, 22, 0, 7); ctx.fill()
+        const sp = SPOTS[i], ok = s.shotOk[i]
+        ctx.fillStyle = ok ? '#04C46A' : '#D62839'; ctx.beginPath(); ctx.arc(sp.x + sp.s * 0.42, sp.y - sp.s * 0.42, 20, 0, 7); ctx.fill()
         ctx.fillStyle = '#fff'; ctx.font = `800 26px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText(ok ? '✓' : '✗', sp.x + sp.s * 0.42, sp.y - sp.s * 0.42 + 9)
       }
-      const txt = n === PEOPLE ? 'Photo parfaite ! 5 / 5' : `${n} / ${PEOPLE} regardent l'objectif`
+      const txt = n === PEOPLE ? `Photo parfaite ! ${PEOPLE} / ${PEOPLE}` : `${n} / ${PEOPLE} regardent l'objectif`
       ctx.font = `800 32px ${FONT}`
       const w = ctx.measureText(txt).width + 48
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, H - 92, w, 60, 16); ctx.fill()
       ctx.fillStyle = '#250F6B'; ctx.fillText(txt, W / 2, H - 50); ctx.textAlign = 'left'
     }
     if (s.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${s.flash})`; ctx.fillRect(0, 0, W, H) }
-    if (s.mode === 'end') panel(ctx, W, H, total >= PHOTO_WIN ? 'Superbes photos !' : 'Séance terminée', [`${total} visages réussis sur ${PEOPLE * PHOTOS}`, s.scores.map((n) => `${n}/5`).join(' · ')])
+    if (s.mode === 'end') panel(ctx, W, H, total >= PHOTO_WIN ? 'Superbes photos !' : 'Séance terminée', [`${total} visages réussis sur ${PEOPLE * PHOTOS}`, s.scores.map((n) => `${n}/${PEOPLE}`).join(' · ')])
   }
 
   useLoop((dt) => { update(dt); draw() })
@@ -154,7 +153,7 @@ export default function Photo({ characters, onFinish }: GameProps) {
         {mode === 'intro' && (
           <div className="stage__overlay">
             <p className="strong" style={{ color: '#fff', margin: 0 }}>Souriez, c'est pour la photo !</p>
-            <p className="stage__keys">Touchez l'écran (ou Espace) au moment où le plus de monde regarde l'objectif : pas tourné, pas endormi, pas en train d'éternuer, bonnet bien en place. {PHOTOS} photos, {PHOTO_TIME} s chacune. Objectif {PHOTO_WIN} visages sur {PEOPLE * PHOTOS}.</p>
+            <p className="stage__keys">Touchez l'écran (ou Espace) au moment où le plus de monde regarde l'objectif : visage bien visible : pas de dos, pas en train d'éternuer, pas le bonnet sur les yeux. {PHOTOS} photos, {PHOTO_TIME} s chacune. Objectif {PHOTO_WIN} visages sur {PEOPLE * PHOTOS}.</p>
             <button className="btn btn--grad" onClick={newPhoto}>Commencer</button>
           </div>
         )}
@@ -174,26 +173,30 @@ function drawPerson(ctx: CanvasRenderingContext2D, i: number, face: HTMLCanvasEl
   ctx.fillStyle = COATS[i]; ctx.beginPath(); ctx.roundRect(x - s * 0.42, y + s * 0.38, s * 0.84, s * 0.9, [s * 0.3, s * 0.3, 10, 10]); ctx.fill()
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x - s * 0.3, y + s * 0.4, s * 0.6, s * 0.12)
   ctx.save()
-  ctx.translate(x + l.dx, y + l.dy + Math.sin(t * 2 + i) * 2)
-  ctx.rotate(l.rot)
-  ctx.scale(l.sx, 1)
-  ctx.drawImage(face, -s / 2, -s / 2, s, s)
-  // Bonnet : sur la tête, ou descendu sur les yeux.
-  const hy = -s * 0.46 + l.hat * s * 0.42
+  ctx.translate(x, y + Math.sin(t * 2 + i) * 2)
+  // Demi-tour : le visage s'écrase, puis on voit l'arrière de la tête.
+  ctx.save()
+  ctx.scale(Math.max(0.06, Math.abs(1 - 2 * l.back)), 1)
+  if (l.back < 0.5) ctx.drawImage(face, -s / 2, -s / 2, s, s)
+  else {
+    ctx.fillStyle = HAIR[i]; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.4, s * 0.46, 0, 0, 7); ctx.fill()
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(-s * 0.1, -s * 0.15, s * 0.14, s * 0.2, 0.3, 0, 7); ctx.fill()
+  }
+  ctx.restore()
+  // Bonnet : sur la tête, ou enfoncé jusqu'au menton.
+  const hy = -s * 0.46 + l.hat * s * 0.6
   ctx.fillStyle = '#D62839'
-  ctx.beginPath(); ctx.moveTo(-s * 0.36, hy + s * 0.12); ctx.quadraticCurveTo(0, hy - s * 0.42, s * 0.42, hy - s * 0.08); ctx.lineTo(s * 0.36, hy + s * 0.12); ctx.closePath(); ctx.fill()
-  if (l.hat > 0.3) { ctx.fillRect(-s * 0.38, hy + s * 0.05, s * 0.76, s * 0.14) }
-  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-s * 0.4, hy + s * 0.08, s * 0.8, s * 0.13, s * 0.06); ctx.fill()
+  ctx.beginPath(); ctx.moveTo(-s * 0.38, hy + s * 0.12); ctx.quadraticCurveTo(0, hy - s * 0.42, s * 0.42, hy - s * 0.08); ctx.lineTo(s * 0.38, hy + s * 0.12); ctx.closePath(); ctx.fill()
+  if (l.hat > 0.05) ctx.fillRect(-s * 0.42, -s * 0.46, s * 0.84, Math.max(0, hy + s * 0.1 + s * 0.46))
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-s * 0.44, hy + s * 0.08, s * 0.88, s * 0.13, s * 0.06); ctx.fill()
   ctx.beginPath(); ctx.arc(s * 0.44, hy - s * 0.08, s * 0.08, 0, 7); ctx.fill()
   ctx.restore()
-  if (l.sneeze > 0.5) {
-    ctx.fillStyle = 'rgba(255,255,255,.95)'
-    for (const [dx, dy, r] of [[-s * 0.12, s * 0.12, s * 0.22], [s * 0.14, s * 0.18, s * 0.2], [0, s * 0.32, s * 0.18]] as const) { ctx.beginPath(); ctx.arc(x + dx, y + dy, r, 0, 7); ctx.fill() }
-    ctx.fillStyle = '#250F6B'; ctx.font = `800 ${Math.round(s * 0.15)}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('Atchoum !', x, y + s * 0.26); ctx.textAlign = 'left'
-  }
-  if (l.zzz > 0.5) {
-    ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(s * 0.2)}px ${FONT}`
-    ctx.fillText('z', x + s * 0.4, y - s * 0.3); ctx.font = `800 ${Math.round(s * 0.28)}px ${FONT}`; ctx.fillText('Z', x + s * 0.5, y - s * 0.48)
+  if (l.sneeze > 0.05) {
+    // Nuage d'éternuement qui couvre tout le visage.
+    const k = l.sneeze
+    ctx.fillStyle = `rgba(255,255,255,${0.97 * k})`
+    for (const [dx, dy, r] of [[-0.2, -0.05, 0.3], [0.2, -0.08, 0.3], [0, 0.18, 0.32], [0, -0.25, 0.26]] as const) { ctx.beginPath(); ctx.arc(x + dx * s, y + dy * s, r * s * k, 0, 7); ctx.fill() }
+    if (k > 0.6) { ctx.fillStyle = '#250F6B'; ctx.font = `800 ${Math.round(s * 0.17)}px ${FONT}`; ctx.textAlign = 'center'; ctx.fillText('Atchoum !', x, y + s * 0.06); ctx.textAlign = 'left' }
   }
 }
 
