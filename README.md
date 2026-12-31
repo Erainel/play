@@ -66,7 +66,7 @@ Côté projet Supabase :
   utilisent un pseudo, l'e-mail est une adresse interne qui ne reçoit rien).
 - Les photos des personnages vont dans le bucket public `characters` ; une ligne par
   personnage dans la table `characters` (`name`, `photo_path`, `unlock_after_days`).
-  Personnages : Pierrot et Rosy (d'office), Isa (2 jours), Audrey (3), Rom (5), Thérèse (7), Fred (10), Arlo (13) ; ensuite un personnage tous les 3 jours. Les photos sont dans `public/characters` (chemin `app:<fichier>` dans `photo_path`), pour les huit personnages.
+  Personnages : Pierrot et Rosy (d'office), Isa (2 jours), Audrey (3), Rom (5), Thérèse (7), Fred (10), Arlo (13). Les photos sont dans `public/characters` (chemin `app:<fichier>` dans `photo_path`), pour les huit personnages.
 - Le jeu de chaque jour se fixe dans `daily_games` ; sans ligne, l'app fait tourner les jeux.
 
 ## Ajouter un mini-jeu
