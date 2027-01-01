@@ -47,6 +47,8 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 
 Le compte `romain` est administrateur (`profiles.is_admin`, fixé uniquement par migration) : son profil donne accès à l'entraînement sur tous les mini-jeux, avec tous les personnages (`#/essai/<id>`), sans enregistrer les scores.
 
+Notifications push (désactivées par défaut, bouton dans le profil) : un joueur est prévenu quand un autre le dépasse au classement du jour, au plus une fois toutes les 30 min. À chaque score, le déclencheur `scores_notify_overtaken` appelle la fonction Edge `push-overtaken` (`supabase/functions/push-overtaken`), qui obtient les destinataires par `push_targets` et envoie en Web Push. La clé privée VAPID est uniquement dans les secrets Supabase (`VAPID_PRIVATE_KEY`). Sur iPhone et iPad (iOS 16.4 ou plus), il faut avoir installé l'app sur l'écran d'accueil.
+
 Sans jeu fixé pour le jour, les jeux tournent dans l’ordre de `GAMES` (`src/games/registry.ts`) : chacun revient tous les N jours (N = nombre de jeux). Seul le jeu du jour
 est jouable (pas de mode entraînement).
 

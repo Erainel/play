@@ -41,6 +41,7 @@ export default defineConfig(({ mode }) => mode === 'artifact' ? {
       },
       workbox: {
         navigateFallback: '/play/index.html',
+        importScripts: ['push-sw.js'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com',
