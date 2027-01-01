@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../types'
-import { rng } from '../../lib/random'
 import { WIN_THRESHOLD_MS } from './def'
 import { Avatar } from '../../components/Avatar'
 import './reflexe.css'
@@ -10,12 +9,9 @@ const PENALTY_MS = 1000
 
 type Phase = 'ready' | 'waiting' | 'go' | 'early' | 'done'
 
-export default function Reflexe({ seed, character, onFinish }: GameProps) {
-  // Même suite de délais et de positions pour tout le monde ce jour-là.
-  const plan = useMemo(() => {
-    const r = rng(seed)
-    return Array.from({ length: ROUNDS }, () => ({ delay: 1200 + r() * 2600, x: 15 + r() * 70, y: 15 + r() * 70 }))
-  }, [seed])
+export default function Reflexe({ character, onFinish }: GameProps) {
+  // Délais et positions tirés à nouveau à chaque partie : impossible d'apprendre le rythme ou les emplacements.
+  const plan = useMemo(() => Array.from({ length: ROUNDS }, () => ({ delay: 1200 + Math.random() * 2600, x: 15 + Math.random() * 70, y: 15 + Math.random() * 70 })), [])
 
   const [round, setRound] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
