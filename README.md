@@ -47,6 +47,8 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 
 Le compte `romain` est administrateur (`profiles.is_admin`, fixé uniquement par migration) : son profil donne accès à l'entraînement sur tous les mini-jeux, avec tous les personnages (`#/essai/<id>`), sans enregistrer les scores.
 
+Messages personnels : la table `messages` (texte inséré directement en base, jamais dans le dépôt) affiche une fois à un joueur un message après le résultat d'une partie (`pending_message`, `mark_message_seen`).
+
 Sans jeu fixé pour le jour, les jeux tournent dans l’ordre de `GAMES` (`src/games/registry.ts`) : chacun revient tous les N jours (N = nombre de jeux). Seul le jeu du jour
 est jouable (pas de mode entraînement).
 
