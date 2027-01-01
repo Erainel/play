@@ -6,7 +6,6 @@ import { saveScore, unlockedCharacters, type Character } from '../lib/data'
 import type { GameResult } from '../games/types'
 import { useProgress } from '../lib/useProgress'
 import { UnlockCinematic } from '../components/Unlock'
-import { PersonalMessage } from '../components/Message'
 import { useAuth } from '../lib/auth'
 import { useIsAdmin } from '../lib/admin'
 import { getGame } from '../games/registry'
@@ -111,7 +110,6 @@ export default function Play() {
       {current === 'result' && result && (
         <main className="stack">
           {!practice && <UnlockCinematic userId={user?.id} characters={p.characters} wonCount={p.won.size} ready={!p.loading} />}
-          {!practice && <PersonalMessage />}
           <section className={'result' + (result.won ? ' is-won' : '')}>
             <span className="hero__tag">{practice ? 'ENTRAÎNEMENT' : result.won ? 'DÉFI RÉUSSI' : 'PAS CETTE FOIS'}</span>
             <p className="result__score">{game.formatScore(result.value)}</p>

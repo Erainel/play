@@ -137,17 +137,3 @@ async function localLeaderboard(day: string, gameId: string): Promise<LeaderRow[
     .slice(0, 10)
     .map(([userId, b], i) => ({ rank: i + 1, userId, pseudo: b.pseudo, value: b.value }))
 }
-
-/** Message personnel en attente pour le joueur connecté (affiché une seule fois), ou null. */
-export async function fetchPendingMessage(): Promise<{ id: number; body: string } | null> {
-  if (IS_LOCAL) return null
-  const { data, error } = await supabase.rpc('pending_message')
-  if (error || !Array.isArray(data) || !data.length) return null
-  const row = data[0] as { id: number; body: string }
-  return { id: row.id, body: row.body }
-}
-
-export async function markMessageSeen(id: number): Promise<void> {
-  if (IS_LOCAL) return
-  await supabase.rpc('mark_message_seen', { p_id: id })
-}
