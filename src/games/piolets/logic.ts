@@ -11,8 +11,6 @@ export const PERFECT_GAP = 2.2
 export const BASE_BELOW = 2
 /** Gravité du lanceur sur le trampoline. */
 export const G = 30
-/** Temps total pour planter les piolets. */
-export const TIME_LIMIT = 40
 /** Temps de vol d'un piolet jusqu'au mur. */
 export const FLIGHT = 0.28
 
@@ -32,4 +30,20 @@ export function judge(gap: number): Verdict {
   if (gap > REACH) return 'far'
   if (gap < MIN_GAP) return 'low'
   return gap >= PERFECT_GAP ? 'perfect' : 'ok'
+}
+
+/**
+ * Enchaînement du grimpeur : depuis sa prise actuelle, il saute sur le piolet libre le plus haut à sa portée,
+ * et recommence tant qu'il en trouve un. Les piolets trop hauts restent plantés et peuvent servir plus tard.
+ * Renvoie les indices des piolets utilisés, dans l'ordre des sauts.
+ */
+export function chain(grip: number, picks: { y: number; used: boolean }[]): number[] {
+  const path: number[] = []
+  let cur = grip
+  for (;;) {
+    let best = -1
+    picks.forEach((p, i) => { if (!p.used && !path.includes(i) && p.y - cur >= MIN_GAP && p.y - cur <= REACH && (best < 0 || p.y > picks[best].y)) best = i })
+    if (best < 0) return path
+    path.push(best); cur = picks[best].y
+  }
 }

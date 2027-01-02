@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { GameProps } from '../types'
 import { clamp, faceSprite, panel, useLoop } from '../canvas'
 import { star } from '../decor'
-import { BASE_BELOW, FLIGHT, MIN_GAP, PERFECT_GAP, PICKS, REACH, TIME_LIMIT, bounceDuration, bounceHeight, judge, newApex, type Verdict } from './logic'
+import { BASE_BELOW, FLIGHT, MIN_GAP, PERFECT_GAP, PICKS, REACH, bounceDuration, bounceHeight, chain, newApex } from './logic'
 import { PIOLETS_WIN } from './def'
 import '../common.css'
 
@@ -15,16 +15,16 @@ const WALL_X = 455, THROW_X = 165, CLIMB_X = WALL_X + 42
 const START = 2
 const HAND = START * S
 const FONT = '"Plus Jakarta Sans", system-ui, sans-serif'
-const MSG: Record<Verdict, string[]> = {
+const MSG = {
   perfect: ['Parfait !', 'Saut de géant !', 'Pile à portée !'],
   ok: ['Bien planté', 'Ça grimpe !', 'Une prise de plus'],
-  far: ['Trop loin !', 'Hors de portée…', "Il n'y arrive pas !"],
+  far: ['Trop haut : il reste planté', 'Hors de portée… pour l’instant', 'Il servira peut-être plus tard'],
   low: ['Trop bas !', 'Piolet inutile', 'Il est déjà plus haut'],
 }
 const pickOf = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 type Mode = 'intro' | 'play' | 'end'
-interface Pick { y: number; ok: boolean; t: number }
-interface Flying { y: number; t: number; verdict: Verdict; gap: number }
+interface Pick { y: number; used: boolean; t: number }
+interface Flying { y: number; t: number }
 
 export default function Piolets({ character, characters, onFinish }: GameProps) {
   // Grimpeur tiré au hasard parmi les autres personnages, à chaque partie.
@@ -37,7 +37,7 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
   const finishRef = useRef(onFinish)
   finishRef.current = onFinish
   const st = useRef({
-    mode: 'intro' as Mode, t: 0, left: PICKS, time: TIME_LIMIT,
+    mode: 'intro' as Mode, t: 0, left: PICKS, queue: [] as number[],
     climb: START, climbFrom: START, climbAt: -1, camY: START, base: START - BASE_BELOW,
     apex: newApex(Math.random), bounceAt: performance.now(),
     picks: [] as Pick[], flying: null as Flying | null, throwAt: -1,
@@ -61,17 +61,16 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
     setMode('play')
   }
 
-  const canThrow = () => { const s = st.current; return s.mode === 'play' && !s.flying && s.climbAt < 0 && s.failAt < 0 && s.left > 0 && s.time > 0 }
+  const canThrow = () => { const s = st.current; return s.mode === 'play' && !s.flying && s.climbAt < 0 && s.failAt < 0 && s.left > 0 }
 
   const throwPick = (ts: number) => {
     const s = st.current
     if (!canThrow()) return
     // Le piolet est planté à la hauteur où se trouvait le lanceur au moment exact du toucher.
     const y = throwerAt(ts)
-    const gap = y - s.climb
     s.left--
     s.throwAt = s.t
-    s.flying = { y, t: 0, verdict: judge(gap), gap }
+    s.flying = { y, t: 0 }
     setBusy(true)
   }
 
@@ -97,22 +96,30 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
     const now = performance.now()
     // Rebonds du lanceur : chaque rebond a sa propre hauteur.
     while (now - s.bounceAt >= bounceDuration(s.apex) * 1000) { s.bounceAt += bounceDuration(s.apex) * 1000; s.apex = newApex(Math.random) }
-    if (s.mode === 'play' && s.time > 0) s.time = Math.max(0, s.time - dt)
 
     if (s.flying) {
       s.flying.t += dt
       if (s.flying.t >= FLIGHT) {
         const f = s.flying
         s.flying = null
-        const good = f.verdict === 'ok' || f.verdict === 'perfect'
-        s.picks.push({ y: f.y, ok: good, t: s.t })
-        s.msg = { t: pickOf(MSG[f.verdict]), k: 1.3, good }
+        s.picks.push({ y: f.y, used: false, t: s.t })
         for (let i = 0; i < 12; i++) s.sparks.push({ x: WALL_X, y: f.y, vx: -Math.random() * 3, vy: (Math.random() - 0.5) * 4, life: 0.5 + Math.random() * 0.3 })
-        if (good) { s.climbFrom = s.climb; s.climbAt = s.t; s.climb = f.y } else { s.failAt = s.t }
+        // Le grimpeur enchaîne tous les piolets à sa portée, y compris ceux restés trop hauts jusque-là.
+        const path = chain(s.climb, s.picks)
+        if (path.length) {
+          const first = s.picks[path[0]].y - s.climb
+          s.msg = { t: path.length > 1 ? `Enchaînement ! ${path.length} prises` : pickOf(first >= PERFECT_GAP ? MSG.perfect : MSG.ok), k: 1.3, good: true }
+          s.queue = path
+          nextJump()
+        } else {
+          const gap = f.y - s.climb
+          s.msg = { t: pickOf(gap > REACH ? MSG.far : MSG.low), k: 1.5, good: gap > REACH }
+          s.failAt = s.t
+        }
       }
     }
     // Saut du grimpeur vers le nouveau piolet.
-    if (s.climbAt >= 0 && s.t - s.climbAt > 0.5) { s.climbAt = -1; setBusy(false) }
+    if (s.climbAt >= 0 && s.t - s.climbAt > 0.5) { if (s.queue.length) nextJump(); else { s.climbAt = -1; setBusy(false) } }
     if (s.failAt >= 0 && s.t - s.failAt > 0.6) { s.failAt = -1; setBusy(false) }
     // Le trampoline et la caméra suivent le grimpeur.
     const shown = shownClimb()
@@ -121,7 +128,14 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
     if (s.msg && (s.msg.k -= dt) <= 0) s.msg = null
     for (const p of s.sparks) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 6 * dt; p.life -= dt }
     s.sparks = s.sparks.filter((p) => p.life > 0)
-    if (s.mode === 'play' && !s.flying && s.climbAt < 0 && s.failAt < 0 && (s.left === 0 || s.time === 0)) finish()
+    if (s.mode === 'play' && !s.flying && s.climbAt < 0 && s.failAt < 0 && s.left === 0) finish()
+  }
+
+  function nextJump() {
+    const s = st.current
+    const i = s.queue.shift()!
+    s.picks[i].used = true
+    s.climbFrom = s.climb; s.climb = s.picks[i].y; s.climbAt = s.t
   }
 
   /** Hauteur affichée du grimpeur (animée pendant le saut). */
@@ -169,19 +183,9 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
     }
 
     drawWall(ctx, SY, s.camY, s.t)
-    // Zone atteignable par le grimpeur : verte, plus vive pour un saut parfait.
     const shown = shownClimb()
-    if (s.mode === 'play') {
-      const top = SY(shown + REACH), low = SY(shown + MIN_GAP), perf = SY(shown + PERFECT_GAP)
-      ctx.fillStyle = 'rgba(2,160,80,.32)'; ctx.fillRect(WALL_X, top, W - WALL_X, low - top)
-      ctx.fillStyle = 'rgba(2,160,80,.5)'; ctx.fillRect(WALL_X, top, W - WALL_X, perf - top)
-      ctx.strokeStyle = '#027835'; ctx.lineWidth = 4
-      ctx.beginPath(); ctx.moveTo(WALL_X, top); ctx.lineTo(W, top); ctx.moveTo(WALL_X, low); ctx.lineTo(W, low); ctx.stroke()
-      ctx.fillStyle = 'rgba(19,8,53,.6)'; ctx.beginPath(); ctx.roundRect(WALL_X + 70, top + 6, 150, 30, 8); ctx.fill()
-      ctx.fillStyle = '#04F06A'; ctx.font = `800 19px ${FONT}`; ctx.fillText('zone de prise', WALL_X + 84, top + 28)
-    }
-    // Piolets plantés.
-    s.picks.forEach((p) => drawPick(ctx, WALL_X, SY(p.y), p.ok, clamp((s.t - p.t) * 8, 0, 1)))
+    // Piolets plantés : ceux restés sous le grimpeur sans avoir servi sont grisés.
+    s.picks.forEach((p) => drawPick(ctx, WALL_X, SY(p.y), p.used || p.y >= s.climb + MIN_GAP, clamp((s.t - p.t) * 8, 0, 1)))
 
     // Tour d'échafaudage et trampoline, lanceur.
     const by = SY(s.base)
@@ -196,8 +200,7 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
     const ty = SY(s.base + h)
     // Ligne de visée : où le piolet se planterait maintenant.
     if (s.mode === 'play' && canThrow()) {
-      const gap = s.base + h - s.climb, v = judge(gap)
-      ctx.strokeStyle = v === 'far' ? 'rgba(255,120,140,.75)' : v === 'low' ? 'rgba(255,255,255,.35)' : 'rgba(4,240,106,.95)'
+      ctx.strokeStyle = 'rgba(255,255,255,.4)'
       ctx.lineWidth = 3; ctx.setLineDash([10, 10])
       ctx.beginPath(); ctx.moveTo(THROW_X + 40, ty); ctx.lineTo(WALL_X, ty); ctx.stroke(); ctx.setLineDash([])
     }
@@ -226,9 +229,6 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
       ctx.save(); ctx.translate(W - 50 - (i % 6) * 40, 48 + Math.floor(i / 6) * 44); ctx.scale(0.55, 0.55); ctx.rotate(-0.5)
       ctx.globalAlpha = i < s.left ? 1 : 0.2; axe(ctx, 1); ctx.restore()
     }
-    const tk = s.time / TIME_LIMIT
-    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.roundRect(38, 122, W - 76, 10, 5); ctx.fill()
-    ctx.fillStyle = tk > 0.25 ? '#04F06A' : '#FF6B8A'; ctx.beginPath(); ctx.roundRect(38, 122, (W - 76) * tk, 10, 5); ctx.fill()
     if (s.msg) {
       ctx.font = `800 34px ${FONT}`; ctx.textAlign = 'center'
       const w = ctx.measureText(s.msg.t).width + 44
@@ -237,7 +237,7 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
     }
     if (s.mode === 'end' && s.t - s.endAt > 0.3) {
       const won = s.climb - START >= PIOLETS_WIN
-      panel(ctx, W, H, won ? 'Sommet conquis !' : 'Ascension terminée', [`Hauteur atteinte : ${(s.climb - START).toFixed(1)} m`, s.time === 0 && s.left > 0 ? `Temps écoulé (${s.left} piolet${s.left > 1 ? 's' : ''} non lancé${s.left > 1 ? 's' : ''})` : `${s.picks.filter((p) => p.ok).length} piolets sur ${PICKS} utiles`])
+      panel(ctx, W, H, won ? 'Sommet conquis !' : 'Ascension terminée', [`Hauteur atteinte : ${(s.climb - START).toFixed(1)} m`, `${s.picks.filter((p) => p.used).length} piolets sur ${PICKS} utilisés`])
     }
   }
 
@@ -250,7 +250,7 @@ export default function Piolets({ character, characters, onFinish }: GameProps) 
         {mode === 'intro' && (
           <div className="stage__overlay">
             <p className="strong" style={{ color: '#fff', margin: 0 }}>{character ? character.name : 'Le lanceur'} au trampoline{climber ? `, ${climber.name} à l'escalade` : ''}</p>
-            <p className="stage__keys">Touchez l'écran (ou Espace) pour lancer un piolet dans le mur, à la hauteur où vous êtes. Il doit arriver dans la zone verte : trop haut, le grimpeur ne l'atteint pas ; trop bas, il ne sert à rien. {PICKS} piolets, {TIME_LIMIT} s. Objectif {PIOLETS_WIN} m.</p>
+            <p className="stage__keys">Touchez l'écran (ou Espace) pour lancer un piolet dans le mur, à la hauteur où vous êtes. Le grimpeur saute dessus s'il est à sa portée ; trop haut, il reste planté et pourra servir plus tard ; trop bas, il ne sert à rien. {PICKS} piolets. Objectif {PIOLETS_WIN} m.</p>
             <button className="btn btn--grad" onClick={start}>Commencer</button>
           </div>
         )}
