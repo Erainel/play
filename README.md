@@ -44,7 +44,7 @@ L'app lit `VITE_SUPABASE_URL` et `VITE_SUPABASE_PUBLISHABLE_KEY` (voir `.env.exa
 | `homerun` | Home run de Noël : la balle (tête d'un autre personnage) tombe, on frappe dans la zone verte ; bonus du jour en vol (cadeau, étoile filante, nuage de neige) et au sol (bonhomme de neige, verglas, congère) ; 3 coups (personnage requis) | mètres cumulés | ≥ 1 000 m |
 | `empilage` | Empilage de cadeaux : lâcher le paquet qui va et vient, ce qui dépasse tombe ; 3 poses parfaites d'affilée élargissent la pile | paquets empilés | ≥ 10 paquets |
 | `photo` | Photo de groupe : 8 personnages bougent sans arrêt, déclencher quand le plus regardent l'objectif ; 5 photos de 6 s, poses tirées à chaque partie | visages réussis sur 40 | ≥ 24 |
-| `piolets` | Ascension glacée : le lanceur rebondit sur un trampoline et plante 12 piolets dans un mur de glace, le grimpeur saute de l'un à l'autre s'ils sont à portée (pas encore dans la rotation, entraînement admin seulement) | mètres grimpés | ≥ 18 m |
+| `piolets` | Ascension glacée : le lanceur rebondit sur un trampoline et plante 12 piolets dans un mur de glace, le grimpeur saute de l'un à l'autre s'ils sont à portée | mètres grimpés | ≥ 18 m |
 
 Le compte `romain` est administrateur (`profiles.is_admin`, fixé uniquement par migration) : son profil donne accès à l'entraînement sur tous les mini-jeux, avec tous les personnages (`#/essai/<id>`), sans enregistrer les scores.
 
