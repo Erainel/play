@@ -6,7 +6,7 @@ import { useInstall } from '../lib/install'
 import { InstallSteps } from '../components/Install'
 import { Link } from 'react-router-dom'
 import { useIsAdmin } from '../lib/admin'
-import { GAMES } from '../games/registry'
+import { GAMES, UPCOMING_GAMES } from '../games/registry'
 import { usePush } from '../lib/push'
 
 const options: { value: ThemePref; label: string }[] = [
@@ -21,7 +21,7 @@ export default function Profile() {
   const { platform } = useInstall()
   const admin = useIsAdmin()
   const push = usePush()
-  const games = [...GAMES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
+  const games = [...GAMES, ...UPCOMING_GAMES].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
   return (
     <div className="page">
       <Header />

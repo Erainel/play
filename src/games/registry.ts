@@ -15,6 +15,7 @@ import { memory } from './memory/def'
 import { homerun } from './homerun/def'
 import { empilage } from './empilage/def'
 import { photo } from './photo/def'
+import { piolets } from './piolets/def'
 
 /**
  * Tous les mini-jeux disponibles, dans l'ordre de rotation des jours. Ajouter un jeu = l'ajouter ici
@@ -28,8 +29,11 @@ export const GAMES: GameDef[] = [
   indices, kart, memory,
 ]
 
+/** Jeux prêts mais pas encore dans la rotation des jours : jouables seulement en entraînement admin. */
+export const UPCOMING_GAMES: GameDef[] = [piolets]
+
 export function getGame(id: string): GameDef | undefined {
-  return GAMES.find((g) => g.id === id)
+  return GAMES.find((g) => g.id === id) ?? UPCOMING_GAMES.find((g) => g.id === id)
 }
 
 /** Jeu par défaut d'un jour quand la base n'en fixe pas : chaque jeu revient tous les GAMES.length jours. */
